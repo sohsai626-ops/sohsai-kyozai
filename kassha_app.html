@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>滑車 体感アプリ｜指で分かるシリーズ</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:#f6f3ec;color:#222}
+header{background:#2d4e7e;color:#fff;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+header h1{font-size:19px;margin:0}
+header .sub{font-size:12px;opacity:.85}
+.help{background:#fff;color:#2d4e7e;border:none;border-radius:50%;width:34px;height:34px;font-size:20px;font-weight:700}
+.tabs{display:flex;gap:6px;padding:8px 10px 0;background:#f6f3ec;position:sticky;top:58px;z-index:4}
+.tabs button{flex:1;border:none;border-radius:10px 10px 0 0;padding:10px 4px;font-size:15px;background:#dde4ee;color:#2d4e7e;font-weight:700}
+.tabs button.on{background:#fff}
+.page{display:none;background:#fff;margin:0 10px 16px;border-radius:0 0 14px 14px;padding:10px}
+.page.on{display:block}
+svg{width:100%;height:auto;display:block;touch-action:pan-y;background:#fffdf8;border-radius:10px;border:1px solid #e3dccb}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.grid2 div{background:#eef3fa;border-radius:10px;padding:7px 4px;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.grid2 small{font-size:12px;color:#555;white-space:nowrap}
+.grid2 b{font-size:21px;color:#2d4e7e;white-space:nowrap}
+.grid2 .h b{color:#1565c0}.grid2 .w b{color:#c62828}
+.work{background:#eef8ee;border-radius:10px;padding:8px 10px;font-size:15px;line-height:1.7;margin-bottom:10px}
+.msg{min-height:44px;background:#fff8e0;border-left:5px solid #e6a700;border-radius:8px;padding:8px 10px;font-size:15px;line-height:1.6;margin-bottom:10px}
+.row{margin:10px 0}
+.row .lab{font-size:13px;color:#555;margin-bottom:4px}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;border:2px solid #2d4e7e;background:#fff;color:#2d4e7e;border-radius:10px;padding:9px 2px;font-size:14px;font-weight:700}
+.seg button.on{background:#2d4e7e;color:#fff}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns button{flex:1;min-width:120px;border:none;border-radius:12px;padding:12px 6px;font-size:15px;font-weight:700;background:#e66a00;color:#fff}
+.btns button.g{background:#7a8699}
+h2{font-size:18px;color:#2d4e7e;margin:8px 0}
+p,li{font-size:15.5px;line-height:1.75}
+.box{background:#eef3fa;border-radius:12px;padding:10px 12px;margin:10px 0;line-height:1.75;font-size:15.5px}
+.box.g{background:#eef8ee}.box.y{background:#fff8e0}
+table.t{border-collapse:collapse;width:100%;margin:8px 0;font-size:14.5px}
+table.t th,table.t td{border:1px solid #c9d3e3;padding:6px 4px;text-align:center}
+table.t th{background:#2d4e7e;color:#fff}
+textarea{width:100%;min-height:110px;font-size:16px;border:2px solid #c9d3e3;border-radius:10px;padding:8px}
+details{background:#f4f4f4;border-radius:10px;padding:8px 10px;margin-top:8px}
+summary{font-weight:700;color:#2d4e7e}
+.legend{font-size:12.5px;color:#555;margin:6px 2px;line-height:1.6}
+.legend span{display:inline-block;width:18px;height:5px;border-radius:3px;vertical-align:middle;margin:0 3px 0 6px}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;padding:20px}
+.modal.on{display:flex;align-items:center}
+.modal .in{background:#fff;border-radius:14px;padding:14px 16px;max-height:85vh;overflow:auto;width:100%}
+.modal .in button{width:100%;margin-top:10px;border:none;background:#2d4e7e;color:#fff;border-radius:10px;padding:12px;font-size:16px}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>滑車 体感アプリ</h1><div class="sub">指で分かるシリーズ</div></div>
+ <button class="help" onclick="openHelp()">？</button>
+</header>
+<div class="tabs">
+ <button class="on" onclick="tab(0)">① 動かす</button>
+ <button onclick="tab(1)">② しくみ</button>
+ <button onclick="tab(2)">③ 説明する</button>
+</div>
+
+<!-- ① -->
+<div class="page on" id="p0">
+ <div class="row" style="margin-top:2px"><div class="seg" id="segK">
+  <button data-k="tei" class="on">定滑車</button><button data-k="dou">動滑車</button><button data-k="kumi">組み合わせ</button>
+ </div></div>
+ <svg id="sv" viewBox="0 0 360 520"></svg>
+ <div class="legend">力の矢印：<span style="background:#d32f2f;height:7px"></span>重力　<span style="background:#ec6fa0"></span>張力（ひもが引く力）　<span style="background:#1e6fd9"></span>手が引く力　<span style="background:#7b3fb0"></span>天井が受ける力</div>
+ <div class="grid2">
+  <div class="h"><small>手が引く力</small><b id="vF">-</b></div>
+  <div class="w"><small>おもりの重さ</small><b id="vW">-</b></div>
+  <div class="h"><small>ひもを引いた長さ</small><b id="vD">-</b></div>
+  <div class="w"><small>おもりが上がった高さ</small><b id="vH">-</b></div>
+ </div>
+ <div class="work" id="ceil" style="background:#f3ecfa">-</div>
+ <div class="work" id="work">-</div>
+ <div class="msg" id="msg">青い手（●）を指で動かして、ひもを引いてみよう。</div>
+ <div class="row"><div class="lab">おもりの重さ</div>
+  <div class="seg" id="segW"><button data-w="6">6N</button><button data-w="10" class="on">10N</button><button data-w="20">20N</button></div></div>
+ <div class="row"><div class="lab">力の矢印</div>
+  <div class="seg" id="segA"><button data-a="1" class="on">表示する</button><button data-a="0">表示しない</button></div></div>
+ <div class="btns">
+  <button onclick="autoPlay()" id="playB">▶ 自動で引く</button>
+  <button class="g" onclick="resetD()">もとにもどす</button>
+ </div>
+ <p style="font-size:13px;color:#666">※ 滑車とひもの重さ、まさつは考えません。</p>
+</div>
+
+<!-- ② -->
+<div class="page" id="p1">
+ <h2>定滑車：力の「向き」を変える</h2>
+ <div class="box">天井に<b>固定</b>された滑車。<br>
+ ・引く力＝おもりの重さ（<b>力は得しない</b>）<br>
+ ・引く長さ＝おもりが上がる高さ（<b>長さも同じ</b>）<br>
+ ・下に引くと、おもりが上がる → <b>力の向きを変えられる</b>のが良いところ</div>
+ <h2>動滑車：力が「半分」になる</h2>
+ <div class="box">おもりといっしょに<b>動く</b>滑車。<br>
+ ・おもりを<b>2本のひも</b>で支える → 1本あたりの力は<b>半分</b><br>
+ ・そのかわり、ひもは<b>2倍</b>引かなければならない</div>
+ <div class="box y"><b>なぜ2倍引くの？</b><br>おもりが10cm上がると、天井側（左）のひもが<b>10cm短く</b>なる。その10cmのひもは、滑車を回って<b>右側へ</b>送られる。<br>だから手は、滑車が上がった10cm ＋ 回ってきた10cm ＝ <b>20cm</b> 動く。<br>（①の動滑車で、オレンジの部分を見よう）</div>
+ <div class="box y"><b>仕事で考えると…</b><br>仕事＝力×<b>動いた距離</b>。<br>天井は力を出して支えているけれど、<b>天井は動かない</b>ので、天井の仕事は<b>0</b>。<br>おもりを持ち上げる仕事は、<b>手がひとりで全部</b>受けもつ。<br>手の力は半分（5N）なので、同じ仕事（10N×10cm）をするには、距離が<b>2倍</b>（20cm）必要になる。<br>→ <b>力は天井と半分ずつ、でも仕事は手が全部。</b></div>
+ <h2>天井の負担を考えよう</h2>
+ <table class="t">
+  <tr><th></th><th>おもり</th><th>手</th><th>天井</th></tr>
+  <tr><th style="background:#5a7bab">定滑車</th><td>10N</td><td>10N</td><td><b>20N（2倍）</b></td></tr>
+  <tr><th style="background:#5a7bab">動滑車</th><td>10N</td><td>5N</td><td><b>5N（半分）</b></td></tr>
+  <tr><th style="background:#5a7bab">組み合わせ</th><td>10N</td><td>5N</td><td><b>15N</b></td></tr>
+ </table>
+ <div class="box">・<b>動滑車</b>：おもりを、<b>天井と手で半分ずつ</b>支えている。天井が半分を負担してくれるから、手は半分ですむ。<br>・<b>定滑車</b>：滑車は、おもりの重さと手が引く力の<b>両方</b>で下に引かれる。それを天井が支えるので、天井は<b>2倍</b>を負担している。</div>
+ <h2>組み合わせ：半分の力で、下に引ける</h2>
+ <div class="box">動滑車に定滑車を組み合わせると、<b>力は半分</b>のまま、<b>下向きに引ける</b>（引きやすい）。<br>
+ ・おもりが10cm上がると、動滑車の<b>左のひもも右のひもも</b>10cmずつ短くなる → 手は合わせて<b>20cm</b>たぐり寄せる。<br>
+ ・天井の負担：左のひもの分 5N ＋ 定滑車の分 10N（5N＋5N）＝ <b>15N</b>。<br>
+ 　これは、おもり10N ＋ 手5N と同じ。（10Nのおもりのとき）</div>
+ <h2>仕事の原理</h2>
+ <table class="t">
+  <tr><th></th><th>引く力</th><th>引く長さ</th><th>仕事</th></tr>
+  <tr><th style="background:#5a7bab">直接</th><td>10N</td><td>0.3m</td><td>3J</td></tr>
+  <tr><th style="background:#5a7bab">定滑車</th><td>10N</td><td>0.3m</td><td>3J</td></tr>
+  <tr><th style="background:#5a7bab">動滑車</th><td>5N</td><td>0.6m</td><td>3J</td></tr>
+  <tr><th style="background:#5a7bab">組み合わせ</th><td>5N</td><td>0.6m</td><td>3J</td></tr>
+ </table>
+ <div class="box g"><b>まとめ</b><br>道具を使うと、<b>力</b>を小さくできたり、<b>向き</b>を変えられたりする。<br>でも、<b>力×動かした距離＝仕事</b>は変わらない。これを<b>仕事の原理</b>という。<br>（10Nのおもりを0.3m持ち上げる場合）</div>
+ <h2>力の矢印の見方</h2>
+ <div class="box">・<b style="color:#d32f2f">重力</b>：おもりの中心から下向き<br>・<b style="color:#ec6fa0">張力</b>：ひもが物体を引く力。根本は、ひもがつながっている物体の<b>すぐ内側</b>から<br>・<b style="color:#1e6fd9">手が引く力</b>：手がひもを引く力<br>・<b style="color:#7b3fb0">天井が受ける力</b>：根本は天井のすぐ内側から<br>動滑車では、張力の矢印が<b>2本</b>。2本の合計が、おもりの重さとつり合う。</div>
+</div>
+
+<!-- ③ -->
+<div class="page" id="p2">
+ <h2>自分の言葉で説明してみよう</h2>
+ <p>「動滑車を使うと、おもりを持ち上げる力が半分になる。そのかわり、ひもを2倍引かなければならない。それはなぜ？」<br>友だちに説明するつもりで書いてみよう。</p>
+ <div class="box">使いたい言葉：<b>天井</b>・<b>半分</b>・<b>短くなる</b>・<b>2倍</b>・<b>仕事</b></div>
+ <textarea id="mine" placeholder="ここに書く（この端末に保存されます）"></textarea>
+ <details><summary>説明の例を見る（書いてから見よう）</summary>
+  <p>動滑車では、おもりを天井と手の2本のひもで支えているので、天井が半分を負担してくれて、手の力はおもりの重さの半分になる。おもりが上がると、天井側のひもが短くなった分が手の側へ回ってくるので、手は滑車が上がった分とあわせて2倍の長さを引かなければならない。天井は支えているが動かないので仕事は0で、おもりを持ち上げる仕事は手がひとりで受けもつ。力が半分なら、同じ仕事をするために長さは2倍になる（仕事の原理）。</p>
+ </details>
+ <details><summary>チェック（自分の説明に入っている？）</summary>
+  <p>□ 天井が半分を負担するから、手の力が半分と言えた<br>□ 天井側のひもが短くなった分が回ってくるから、2倍引くと言えた<br>□ 天井は動かないので仕事は0、仕事は手がひとりで受けもつ、とつなげた</p>
+ </details>
+</div>
+
+<div class="modal" id="help"><div class="in">
+ <h2>使い方</h2>
+ <p><b>① 動かす</b><br>
+ ・上のボタンで「定滑車」「動滑車」「組み合わせ」を切りかえます。<br>
+ ・青い手（●）を指で動かす（定滑車・組み合わせは下へ、動滑車は上へ）と、おもりが上がります。<br>
+ ・「手が引く力」「ひもを引いた長さ」「おもりが上がった高さ」が出ます。<br>
+ ・動滑車では、天井側のひもが短くなった分（オレンジの点線）と、それが右側へ回ってきた分（オレンジ）が表示されます。<br>・むらさきの矢印は、天井が受ける力です。<br>
+ ・「おもりの重さ」で 6N・10N・20N を選べます。<br>
+ ・「力の矢印」で、重力・張力・手が引く力の矢印を表示できます。<br>
+ ・「自動で引く」で、ゆっくり引くようすを見られます。</p>
+ <p><b>② しくみ</b>：定滑車・動滑車のちがいと、仕事の原理のまとめです。</p>
+ <p><b>③ 説明する</b>：理由を自分の言葉で書きます。書いた文はこの端末に残ります。</p>
+ <p style="font-size:13px;color:#666">滑車とひもの重さ、まさつは考えません。</p>
+ <button onclick="closeHelp()">とじる</button>
+</div></div>
+
+<script>
+const NS='http://www.w3.org/2000/svg', sv=document.getElementById('sv');
+const PX=3;                 // 1cm = 3px
+let kind='tei', W=10, d=0, arrows=true, grow=1, playing=null;
+const MAXD={tei:162,dou:240,kumi:252};
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||sv).appendChild(e);return e}
+function txt(x,y,s,c,sz,anc){const t=el('text',{x,y,'font-size':sz||14,'font-weight':700,fill:c||'#333','text-anchor':anc||'middle'});t.textContent=s;return t}
+function arrow(x,y,dx,dy,col,w){ // (x,y)=根本, grow で伸びる
+ const L=Math.hypot(dx,dy)*grow; if(L<2)return; const ux=dx/Math.hypot(dx,dy), uy=dy/Math.hypot(dx,dy);
+ const ex=x+ux*L, ey=y+uy*L, hs=Math.min(12,L*.5)+w;
+ el('circle',{cx:x,cy:y,r:w*0.9+1.5,fill:col});
+ el('line',{x1:x,y1:y,x2:ex-ux*hs*0.6,y2:ey-uy*hs*0.6,stroke:col,'stroke-width':w,'stroke-linecap':'round'});
+ el('polygon',{points:`${ex},${ey} ${ex-ux*hs-uy*hs*0.55},${ey-uy*hs+ux*hs*0.55} ${ex-ux*hs+uy*hs*0.55},${ey-uy*hs-ux*hs*0.55}`,fill:col});
+}
+function ceiling(x1,x2){el('rect',{x:x1,y:6,width:x2-x1,height:12,fill:'#9aa3ad'});for(let x=x1;x<x2;x+=12)el('line',{x1:x,y1:6,x2:x+8,y2:-2,stroke:'#9aa3ad','stroke-width':2})}
+function pulley(cx,cy,r,col){el('circle',{cx,cy,r,fill:'#dfe6ef',stroke:col,'stroke-width':4});el('circle',{cx,cy,r:5,fill:col})}
+function weight(cx,top){ // おもり 80x64
+ el('rect',{x:cx-40,y:top+14,width:80,height:64,rx:8,fill:'#6d6d6d'});
+ el('line',{x1:cx,y1:top,x2:cx,y2:top+14,stroke:'#555','stroke-width':3});
+ txt(cx-24,top+34,W+'N','#fff',15);
+}
+function hand(x,y){el('circle',{cx:x,cy:y,r:24,fill:'#1e6fd9',opacity:.18});el('circle',{cx:x,cy:y,r:12,fill:'#1e6fd9',stroke:'#fff','stroke-width':3});}
+function measure(x,y1,y2,col,label,side){ // 移動量の目盛り
+ if(Math.abs(y2-y1)<2)return;
+ el('line',{x1:x,y1,x2:x,y2,stroke:col,'stroke-width':3});
+ [y1,y2].forEach(y=>el('line',{x1:x-7,y1:y,x2:x+7,y2:y,stroke:col,'stroke-width':3}));
+ txt(x+(side||1)*10,(y1+y2)/2+5,label,col,13,side<0?'end':'start');
+}
+const CEIL='#7b3fb0',RED='#d32f2f',PINK='#ec6fa0',BLUE='#1e6fd9',ROPE='#8d6e3f',ROPED='#3e2a10';
+function draw(){
+ sv.innerHTML='';
+ const AS=4.0*(10/W)**0.35; // 1Nあたりの矢印の長さ(px)
+ const ghostW=(cx,top)=>el('rect',{x:cx-40,y:top+14,width:80,height:64,rx:8,fill:'none',stroke:'#aaa','stroke-width':2,'stroke-dasharray':'5 4'});
+ const ghostH=(x,y)=>el('circle',{cx:x,cy:y,r:12,fill:'none',stroke:'#9bb8e6','stroke-width':2,'stroke-dasharray':'4 3'});
+ const ceilF=(x,F,lx,anc)=>{const L=F*AS*grow;el('line',{x1:x,y1:15,x2:x,y2:15+L,stroke:'#fff','stroke-width':11,'stroke-linecap':'round'});arrow(x,15,0,F*AS,CEIL,5);txt(lx,15+Math.max(L,18)/2+14,'天井 '+fmt(F)+'N','#6a1b9a',13,anc)};
+ if(kind==='tei'){
+  ceiling(110,250);
+  const cx=180,cy=78,r=30, W0=420, H0=250;
+  el('line',{x1:cx,y1:18,x2:cx,y2:cy,stroke:'#555','stroke-width':5});
+  const wTop=W0-d, hy=H0+d;
+  if(d>2){ghostW(cx-r,W0);ghostH(cx+r,H0)}
+  el('path',{d:`M${cx-r},${wTop} L${cx-r},${cy} A${r},${r} 0 0 1 ${cx+r},${cy} L${cx+r},${hy}`,fill:'none',stroke:ROPE,'stroke-width':4});
+  pulley(cx,cy,r,'#2d4e7e');
+  weight(cx-r,wTop); hand(cx+r,hy);
+  txt(cx+r+10,cy-r+2,'定滑車','#2d4e7e',13,'start');
+  measure(cx+r+44,H0,hy,BLUE,cm(d)+'cm',1);
+  measure(cx-r-58,W0,wTop,RED,cm(d)+'cm',-1);
+  if(arrows){
+   arrow(cx-r,wTop+46,0,W*AS,RED,6);
+   arrow(cx-r,wTop+20,0,-W*AS,PINK,4);
+   arrow(cx+r,hy+4,0,W*AS,BLUE,4);
+   ceilF(cx,2*W,cx-r-6,'end');
+  }
+  setVals(W,d/PX,d/PX);
+ }else if(kind==='dou'){
+  ceiling(70,290);
+  const h=d/2, pcx=180, r=32, P0=390, H0=290, pcy=P0-h, ax=pcx-r, hx=pcx+r, hy=H0-d;
+  
+  if(d>2){el('circle',{cx:pcx,cy:P0,r,fill:'none',stroke:'#aaa','stroke-width':2,'stroke-dasharray':'5 4'});ghostW(pcx,P0+r);ghostH(hx,H0)}
+  el('path',{d:`M${ax},20 L${ax},${pcy} A${r},${r} 0 0 0 ${hx},${pcy} L${hx},${hy}`,fill:'none',stroke:ROPE,'stroke-width':4});
+  if(h>1){
+   el('line',{x1:ax-12,y1:pcy,x2:ax-12,y2:pcy+h,stroke:'#ff9800','stroke-width':5,'stroke-dasharray':'6 4'});
+   txt(ax-18,pcy+h/2+5,cm(h)+'cm 短く','#e65100',12,'end');
+   el('line',{x1:hx,y1:hy+16,x2:hx,y2:hy+16+h,stroke:'#ff9800','stroke-width':8,opacity:.85});
+   txt(hx-12,hy+16+h/2,'左から','#e65100',12,'end');
+   txt(hx-12,hy+16+h/2+15,'回ってきた '+cm(h)+'cm','#e65100',12,'end');
+  }
+  pulley(pcx,pcy,r,'#2e7d32');
+  el('line',{x1:pcx,y1:pcy,x2:pcx,y2:pcy+r+14,stroke:'#555','stroke-width':4});
+  weight(pcx,pcy+r); hand(hx,hy);
+  txt(pcx-r-10,pcy-r+4,'動滑車','#2e7d32',13,'end');
+  measure(hx+46,H0,hy,BLUE,cm(d)+'cm',1);
+  measure(56,P0+r,pcy+r,RED,cm(h)+'cm',1);
+  if(arrows){
+   arrow(pcx,pcy+r+60,0,W*AS,RED,6);
+   arrow(ax+6,pcy-2,0,-W/2*AS,PINK,4);
+   arrow(hx-6,pcy-2,0,-W/2*AS,PINK,4);
+   arrow(hx,hy-4,0,-W/2*AS,BLUE,4);
+   ceilF(ax,W/2,ax-14,'end');
+  }
+  setVals(W/2,d/PX,h/PX);
+ }else{
+  // 組み合わせ：天井→動滑車→定滑車→手（下に引く）
+  ceiling(60,300);
+  const h=d/2, pcx=140, r=30, P0=390, pcy=P0-h, ax=pcx-r, sx=pcx+r, fcx=200, fcy=62, hx=fcx+r, H0=240, hy=H0+d;
+  
+  el('line',{x1:fcx,y1:18,x2:fcx,y2:fcy,stroke:'#555','stroke-width':5});
+  if(d>2){el('circle',{cx:pcx,cy:P0,r,fill:'none',stroke:'#aaa','stroke-width':2,'stroke-dasharray':'5 4'});ghostW(pcx,P0+r);ghostH(hx,H0)}
+  el('path',{d:`M${ax},20 L${ax},${pcy} A${r},${r} 0 0 0 ${sx},${pcy} L${sx},${fcy} A${r},${r} 0 0 1 ${hx},${fcy} L${hx},${hy}`,fill:'none',stroke:ROPE,'stroke-width':4});
+  if(h>1){
+   el('line',{x1:ax-12,y1:pcy,x2:ax-12,y2:pcy+h,stroke:'#ff9800','stroke-width':5,'stroke-dasharray':'6 4'});
+   txt(ax-18,pcy+h/2+5,cm(h)+'cm 短く','#e65100',12,'end');
+   el('line',{x1:sx+12,y1:pcy,x2:sx+12,y2:pcy+h,stroke:'#ff9800','stroke-width':5,'stroke-dasharray':'6 4'});
+   txt(sx+18,pcy+h/2+5,cm(h)+'cm 短く','#e65100',12,'start');
+   el('line',{x1:hx,y1:fcy,x2:hx,y2:fcy+d,stroke:'#ff9800','stroke-width':8,opacity:.85});
+   txt(hx+12,fcy+d/2,'たぐり寄せた','#e65100',12,'start');
+   txt(hx+12,fcy+d/2+15,cm(d)+'cm','#e65100',12,'start');
+  }
+  pulley(fcx,fcy,r,'#2d4e7e'); pulley(pcx,pcy,r,'#2e7d32');
+  el('line',{x1:pcx,y1:pcy,x2:pcx,y2:pcy+r+14,stroke:'#555','stroke-width':4});
+  weight(pcx,pcy+r); hand(hx,hy);
+  txt(fcx+r+8,fcy-r+4,'定滑車','#2d4e7e',12,'start');
+  txt(pcx,pcy+4-r-10,'動滑車','#2e7d32',12);
+  measure(hx+52,H0,hy,BLUE,cm(d)+'cm',1);
+  measure(50,P0+r,pcy+r,RED,cm(h)+'cm',1);
+  if(arrows){
+   arrow(pcx,pcy+r+60,0,W*AS,RED,6);
+   arrow(ax+6,pcy-2,0,-W/2*AS,PINK,4);
+   arrow(sx-6,pcy-2,0,-W/2*AS,PINK,4);
+   arrow(hx,hy+4,0,W/2*AS,BLUE,4);
+   ceilF(ax,W/2,ax-12,'end');
+   ceilF(fcx,W,fcx-r-12,'end');
+  }
+  setVals(W/2,d/PX,h/PX);
+ }
+}
+function cm(px){return String(Math.round(px/PX))}
+function fmt(v){return Math.abs(v-Math.round(v))<0.05?String(Math.round(v)):v.toFixed(1)}
+function setVals(F,D,H){
+ const c=kind==='tei'?2*W:W/2;
+ document.getElementById('ceil').innerHTML=kind==='tei'?
+  '<b style="color:#7b3fb0">天井が支える力　'+(2*W)+'N</b>（おもり '+W+'N ＋ 手 '+W+'N）<br>定滑車は、天井が<b>2倍</b>を負担している！':
+  kind==='dou'?
+  '<b style="color:#7b3fb0">天井が支える力　'+fmt(W/2)+'N</b>　＋　手 '+fmt(W/2)+'N　＝　おもり '+W+'N<br>天井が<b>半分</b>を負担してくれるから、手は半分ですむ！':
+  '<b style="color:#7b3fb0">天井が支える力　'+fmt(W/2)+'N（左）＋ '+W+'N（定滑車）＝ '+fmt(W*1.5)+'N</b><br>天井 '+fmt(W*1.5)+'N ＝ おもり '+W+'N ＋ 手 '+fmt(W/2)+'N<br>定滑車は<b>向きを変える</b>だけ。手の力は動滑車と同じ<b>半分</b>！';
+ document.getElementById('vF').textContent=fmt(F)+'N';
+ document.getElementById('vW').textContent=W+'N';
+ document.getElementById('vD').textContent=fmt(D)+'cm';
+ document.getElementById('vH').textContent=fmt(H)+'cm';
+ const w1=F*D/100, w2=W*H/100;
+ document.getElementById('work').innerHTML=
+  '<b>仕事を受けもったのは？</b><br>'+
+  '<span style="color:#7b3fb0">天井の仕事　'+(kind==='tei'?2*W:kind==='dou'?fmt(W/2):fmt(W/2)+'N・'+W)+'N × 0m ＝ <b>0J</b>（支えるが、動かない）</span><br>'+
+  '<span style="color:#1e6fd9">手の仕事　'+fmt(F)+'N × '+(D/100).toFixed(2)+'m ＝ <b>'+w1.toFixed(2)+'J</b></span><br>'+
+  'おもりがされた仕事　'+W+'N × '+(H/100).toFixed(2)+'m ＝ <b>'+w2.toFixed(2)+'J</b><br>'+
+  '<b style="color:#2e7d32">→ 仕事は、手が<u>ひとりで全部</u>受けもっている！</b>'+
+  (kind!=='tei'?'<br><small>力は天井と半分ずつ。でも仕事は手だけ。だから手は<b>2倍</b>の距離を動く。</small>':'');
+ const m=document.getElementById('msg');
+ if(D<1) m.innerHTML='青い手（●）を指で動かして、ひもを引いてみよう。';
+ else if(kind==='tei') m.innerHTML='定滑車：引く力は <b>'+W+'N</b>（おもりと同じ）。引いた長さと上がった高さも<b>同じ</b>。<br>下に引くと上に上がる → <b>力の向き</b>が変わった！';
+ else if(kind==='kumi') m.innerHTML='組み合わせ：引く力は <b>'+fmt(W/2)+'N</b>（半分）。ひもは <b>'+fmt(D)+'cm</b> 引いて、おもりは <b>'+fmt(H)+'cm</b>（半分）。<br>オレンジの点線：動滑車の<b>左右のひもが両方</b>短くなった → その合計を手がたぐり寄せた！定滑車のおかげで<b>下に引ける</b>。';
+ else m.innerHTML='動滑車：引く力は <b>'+fmt(W/2)+'N</b>（半分）。でも、ひもは <b>'+fmt(D)+'cm</b> 引いて、おもりは <b>'+fmt(H)+'cm</b> しか上がらない（<b>半分</b>）。<br>オレンジ：天井側のひもが短くなった分が、右側へ回ってきた → 手は「滑車が上がった分＋回ってきた分」で<b>2倍</b>動く！';
+}
+// ドラッグ
+let drag=false, sy=0, sd=0;
+function pt(ev){const r=sv.getBoundingClientRect();return{x:(ev.clientX-r.left)*360/r.width,y:(ev.clientY-r.top)*520/r.height}}
+function handPos(){return kind==='tei'?{x:210,y:250+d}:kind==='dou'?{x:212,y:290-d}:{x:230,y:240+d}}
+sv.addEventListener('pointerdown',ev=>{const p=pt(ev),h=handPos();if(Math.hypot(p.x-h.x,p.y-h.y)<46){drag=true;sy=p.y;sd=d;stop();sv.setPointerCapture(ev.pointerId)}});
+sv.addEventListener('pointermove',ev=>{if(!drag)return;const p=pt(ev);const dy=p.y-sy;const step=kind==='tei'?PX:2*PX;d=Math.round(Math.max(0,Math.min(MAXD[kind],sd+(kind==='dou'?-dy:dy)))/step)*step;draw()});
+sv.addEventListener('pointerup',()=>drag=false);sv.addEventListener('pointercancel',()=>drag=false);
+
+// 指が「動かす点」の上にあるときだけ画面のスクロールを止める（それ以外はふつうにスクロールできる）
+function scrollGuard(svg,vbW,vbH,isNear,isDragging){
+ svg.addEventListener('touchstart',e=>{const r=svg.getBoundingClientRect(),t=e.touches[0];
+  const p={x:(t.clientX-r.left)*vbW/r.width,y:(t.clientY-r.top)*vbH/r.height};
+  if(isNear(p)) e.preventDefault();},{passive:false});
+ svg.addEventListener('touchmove',e=>{if(isDragging()) e.preventDefault();},{passive:false});
+}
+scrollGuard(sv,360,520,p=>{const h=handPos();return Math.hypot(p.x-h.x,p.y-h.y)<46},()=>drag);
+function resetD(){stop();d=0;draw()}
+function stop(){if(playing){cancelAnimationFrame(playing);playing=null;document.getElementById('playB').textContent='▶ 自動で引く'}}
+function autoPlay(){
+ if(playing){stop();return}
+ document.getElementById('playB').textContent='■ とめる';
+ d=0;const t0=performance.now();
+ const f=now=>{const t=(now-t0)/6000;const step=kind==='tei'?PX:2*PX;d=Math.round(MAXD[kind]*Math.min(1,t)/step)*step;draw();if(t<1)playing=requestAnimationFrame(f);else stop()};
+ playing=requestAnimationFrame(f);
+}
+function growArrows(){ // 矢印を点から少しずつ伸ばす
+ if(!arrows)return; const t0=performance.now();
+ const f=now=>{grow=Math.min(1,(now-t0)/700);draw();if(grow<1)requestAnimationFrame(f)};
+ grow=0;requestAnimationFrame(f);
+}
+function segs(id,key,fn){document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.remove('on'));b.classList.add('on');fn(b.dataset[key]);draw()})}
+segs('segK','k',v=>{stop();kind=v;d=0;growArrows()});
+segs('segW','w',v=>{W=+v;growArrows()});
+segs('segA','a',v=>{arrows=v==='1';growArrows()});
+function tab(i){document.querySelectorAll('.tabs button').forEach((b,j)=>b.classList.toggle('on',i===j));document.querySelectorAll('.page').forEach((p,j)=>p.classList.toggle('on',i===j));window.scrollTo(0,0)}
+function openHelp(){document.getElementById('help').classList.add('on')}
+function closeHelp(){document.getElementById('help').classList.remove('on')}
+const ta=document.getElementById('mine');
+try{ta.value=localStorage.getItem('kassha_mine')||''}catch(e){}
+ta.addEventListener('input',()=>{try{localStorage.setItem('kassha_mine',ta.value)}catch(e){}});
+draw();growArrows();
+</script>
+</body>
+</html>

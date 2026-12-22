@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>時計と時間 体感アプリ｜指で分かるシリーズ</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",sans-serif;background:#f6f1e3;color:#2a2a2a}
+header{background:#2d6a4f;color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0}header .sub{font-size:11.5px;opacity:.9}
+.hb{background:#fff;color:#2d6a4f;border:none;border-radius:50%;width:32px;height:32px;font-size:19px;font-weight:800}
+.tabs{display:flex;gap:6px;max-width:520px;margin:8px auto 0;padding:0 10px}
+.tabs button{flex:1;border:none;border-radius:12px 12px 0 0;padding:10px 0;font-size:15.5px;font-weight:800;background:#d8e8dc;color:#2d6a4f}
+.tabs button.on{background:#fff}
+main{max-width:520px;margin:0 auto;padding:0 10px 40px}
+.page{display:none;background:#fff;border-radius:0 0 14px 14px;padding:10px 12px 14px}.page.on{display:block}
+svg{width:100%;height:auto;display:block;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.read{display:flex;gap:8px;margin-top:6px}
+.read div{flex:1;background:#eef6f0;border-radius:12px;text-align:center;padding:6px 4px}
+.read small{display:block;font-size:12.5px;color:#4a6b57;font-weight:700}
+.read b{font-size:26px;color:#1b4332}
+.read .el b{color:#d9480f}
+.calc{background:#fff4e6;border-radius:12px;padding:8px 10px;margin-top:8px;font-size:18px;font-weight:800;text-align:center;color:#a33b00;min-height:44px;line-height:1.5}
+.msg{background:#fffbe6;border-left:5px solid #f2b705;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:15.5px;line-height:1.6}
+.row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.row button,.seg button{border:2px solid #2d6a4f;background:#fff;color:#2d6a4f;border-radius:12px;padding:10px 6px;font-size:15px;font-weight:800;flex:1}
+.row button.main{background:#2d6a4f;color:#fff}
+.row button.or{background:#e8590c;border-color:#e8590c;color:#fff}
+.seg{display:flex;gap:6px;margin-top:6px}.seg button.on{background:#2d6a4f;color:#fff}
+.lab{font-size:13px;font-weight:800;color:#4a6b57;margin-top:10px}
+.q{font-size:19px;font-weight:800;line-height:1.6;margin:6px 0;color:#1b4332}
+.chs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.chs button{border:2px solid #2d6a4f;background:#fff;border-radius:12px;padding:12px 4px;font-size:21px;font-weight:800;color:#1b4332}
+.chs button.ok{background:#c8e6c9}.chs button.ng{background:#ffcdd2;border-color:#c62828}
+.fb{margin-top:8px;padding:8px 10px;border-radius:10px;font-size:16px;line-height:1.6}
+.fb.ok{background:#e8f5e9}.fb.ng{background:#ffebee}
+.score{display:flex;justify-content:space-between;font-size:14px;font-weight:800;color:#4a6b57}
+.rec{background:#eef6f0;border-radius:12px;padding:10px;font-size:15px;line-height:1.8}
+.copy{margin-top:8px;border:none;background:#06c755;color:#fff;border-radius:10px;padding:10px 14px;font-size:15px;font-weight:700}
+p{font-size:15.5px;line-height:1.75}
+.box{background:#eef6f0;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:15.5px;line-height:1.75}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;padding:18px}.modal.on{display:flex;align-items:center}
+.modal .in{background:#fff;border-radius:14px;padding:14px 16px;max-height:86vh;overflow:auto;width:100%;font-size:15px;line-height:1.7}
+.modal .in button{width:100%;margin-top:10px;border:none;background:#2d6a4f;color:#fff;border-radius:10px;padding:12px;font-size:16px}
+</style></head><body>
+<header><div><h1>時計と時間 体感アプリ</h1><div class="sub">指で分かるシリーズ ― 長いはりを、指で回してみよう</div></div><button class="hb" onclick="help(1)">？</button></header>
+<div class="tabs"><button class="on" onclick="tab(0)">① うごかす</button><button onclick="tab(1)">② もんだい</button><button onclick="tab(2)">③ おうちの方へ</button></div>
+<main>
+<!-- ① -->
+<div class="page on" id="p0">
+ <svg id="c0" viewBox="0 0 360 360"></svg>
+ <div class="read"><div><small>いまの時こく</small><b id="now0">-</b></div><div class="el" id="elbox" style="display:none"><small>スタートから</small><b id="el0">-</b></div></div>
+ <div class="calc" id="calc0"></div>
+ <div class="msg" id="msg0">オレンジの丸を指でつかんで、長いはりを回してみよう。<br>短いはりも、いっしょに少しずつ動くよ。</div>
+ <div class="row"><button class="main" id="startB" onclick="setStart()">🚩 ここをスタートにする</button><button onclick="clearStart()">スタートを消す</button></div>
+ <div class="lab">はりの動き方</div>
+ <div class="seg" id="seg0"><button data-s="5" class="on">5分ずつ</button><button data-s="1">1分ずつ</button></div>
+ <div class="lab">表示</div>
+ <div class="seg" id="seg1"><button data-k="1" class="on">5分の目もりを見る</button><button data-k="0">見ない</button></div>
+</div>
+<!-- ② -->
+<div class="page" id="p1">
+ <div class="lab">もんだいの きざみ</div>
+ <div class="seg" id="segQ"><button data-q="5" class="on">5分きざみ</button><button data-q="1">1分きざみ</button></div>
+ <div class="score" style="margin-top:8px"><span id="qno">もんだい 1</span><span id="qsc">せいかい 0</span></div>
+ <div class="q" id="qtext"></div>
+ <svg id="c1" viewBox="0 0 360 360"></svg>
+ <div class="read"><div><small>時計の時こく</small><b id="now1">-</b></div><div class="el" id="elbox1"><small>スタートから</small><b id="el1">-</b></div></div>
+ <div class="calc" id="calc1"></div>
+ <div id="qarea"></div>
+ <div class="row"><button onclick="hint()">💡 ヒント</button><button onclick="newQ()">ほかのもんだい</button></div>
+ <div class="lab">きろく</div><div class="rec" id="rec"></div>
+ <button class="copy" onclick="copyRec()">📋 先生におくる文をコピー</button>
+</div>
+<!-- ③ -->
+<div class="page" id="p2">
+ <h3 style="color:#2d6a4f;margin:6px 0">このアプリで身につくこと</h3>
+ <div class="box">① <b>長いはりの1目もり＝1分、数字1つぶん＝5分</b>を、目で見て分かる。<br>② <b>「何分たった？」</b>を、はりが進んだ<b>色のついた部分</b>として見る。<br>③ <b>時こくの計算</b>（〜分たつと何時何分？／〜分前は何時何分？）を、時計を動かして確かめる。</div>
+ <h3 style="color:#2d6a4f;margin:6px 0">つまずきやすいところ</h3>
+ <div class="box">・数字の「2」を「2分」と読んでしまう（本当は10分）。<br>・8時40分から30分後を「8時70分」と考えてしまう。<b>60分で1時間になり、短いはりが次の数字に進む</b>ことを、はりを回して体で覚えます。<br>・「何分たった？」を、ひき算だけで考えようとして迷う。まず<b>5分のかたまりがいくつ進んだか</b>を数えます。</div>
+ <h3 style="color:#2d6a4f;margin:6px 0">使い方のおすすめ</h3>
+ <div class="box">・模型の時計のように、何回も針を合わせ直す必要はありません。1問ごとに、時計が自動でスタートの時こくになります。<br>・はじめは「5分ずつ」「5分の目もりを見る」で使い、なれたら「1分ずつ」「見ない」にしてみてください。<br>・「もんだい」でまちがえても、時計を回して確かめられます。答えを教える前に、まず回させてみてください。</div>
+</div>
+</main>
+<div class="modal" id="help"><div class="in"><h3 style="margin-top:0;color:#2d6a4f">つかいかた</h3>
+・<b>オレンジの丸</b>（長いはりの先）を、指でつかんで回します。<br>
+・「🚩 ここをスタートにする」をおすと、そこからどれだけ時間がたったかが、<b>色のついた部分</b>と「5分 × □目もり」で出ます。<br>
+・1周まわると「1時間」です。<br>
+・<b>もんだい</b>では、えらんで答える問題と、時計を回して答える問題があります。<br>
+・きろくは、このスマホ（タブレット）にのこります。
+<button onclick="help(0)">とじる</button></div></div>
+<script>
+const NS='http://www.w3.org/2000/svg',CX=180,CY=180,R=150;
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+const pol=(ang,r)=>({x:CX+r*Math.sin(ang),y:CY-r*Math.cos(ang)}); // ang: 0=12時の向き、右回り
+const hm=t=>{t=((t%720)+720)%720;let h=Math.floor(t/60),m=t%60;if(h===0)h=12;return{h,m}};
+const tstr=t=>{const{h,m}=hm(t);return`${h}時${m}分`};
+const dur=d=>{d=Math.abs(d);const h=Math.floor(d/60),m=d%60;return h?`${h}時間${m?m+'分':''}`:`${m}分`};
+// ===== 時計を描く =====
+function drawClock(svg,o){ // o:{t, start(null|number), labels, hl, hint}
+ svg.innerHTML='';
+ el('circle',{cx:CX,cy:CY,r:R+6,fill:'#2d6a4f'},svg);
+ el('circle',{cx:CX,cy:CY,r:R,fill:'#fffdf7'},svg);
+ // 経過の色
+ if(o.start!==null&&o.start!==undefined&&o.t!==o.start){
+  const d=o.t-o.start, laps=Math.floor(Math.abs(d)/60), rest=Math.abs(d)%60, dir=Math.sign(d);
+  const col=dir>0?'#ffb36b':'#9ec5fe';
+  if(laps>0)el('circle',{cx:CX,cy:CY,r:R-2,fill:col,'fill-opacity':.35},svg);
+  if(rest>0){const a0=(o.start%60)/60*2*Math.PI,a1=a0+dir*rest/60*2*Math.PI;
+   const p0=pol(a0,R-2),p1=pol(a1,R-2);const large=rest>30?1:0,sweep=dir>0?1:0;
+   el('path',{d:`M${CX},${CY} L${p0.x},${p0.y} A${R-2},${R-2} 0 ${large} ${sweep} ${p1.x},${p1.y} Z`,fill:col,'fill-opacity':.75},svg)}
+  // 5分ごとの区切り線（進んだ部分）
+  if(o.labels){const n=Math.floor(Math.abs(d)/5);for(let i=1;i<=Math.min(n,11)&&Math.abs(d)<60;i++){const a=((o.start+dir*5*i)%60)/60*2*Math.PI;const q=pol(a,R-2);el('line',{x1:CX,y1:CY,x2:q.x,y2:q.y,stroke:'#fff','stroke-width':2},svg)}}
+ }
+ // 目もり
+ for(let i=0;i<60;i++){const a=i/60*2*Math.PI,big=i%5===0;const p1=pol(a,R-2),p2=pol(a,R-(big?16:9));el('line',{x1:p1.x,y1:p1.y,x2:p2.x,y2:p2.y,stroke:big?'#1b4332':'#7a8f80','stroke-width':big?3.5:1.6},svg)}
+ // 数字
+ for(let i=1;i<=12;i++){const p=pol(i/12*2*Math.PI,R-38);const t=el('text',{x:p.x,y:p.y+11,'text-anchor':'middle','font-size':31,'font-weight':800,fill:o.hl===i?'#e8590c':'#1b4332'},svg);t.textContent=i}
+ // 5分の目もり
+ if(o.labels){for(let i=0;i<12;i++){const p=pol(i/12*2*Math.PI,R-64);const g=el('text',{x:p.x,y:p.y+6,'text-anchor':'middle','font-size':15,'font-weight':800,fill:'#d9480f'},svg);g.textContent=(i*5)+'分'}}
+ // スタートのはり（うすく）
+ if(o.start!==null&&o.start!==undefined){const a=(o.start%60)/60*2*Math.PI,ah=(((o.start%720)+720)%720)/720*2*Math.PI;
+  const q=pol(a,R-26),qh=pol(ah,R-75);
+  el('line',{x1:CX,y1:CY,x2:qh.x,y2:qh.y,stroke:'#7a8f80','stroke-width':9,'stroke-linecap':'round',opacity:.35},svg);
+  el('line',{x1:CX,y1:CY,x2:q.x,y2:q.y,stroke:'#7a8f80','stroke-width':5,'stroke-linecap':'round','stroke-dasharray':'8 6',opacity:.7},svg);
+  const f=pol(a,R+0);const fl=el('text',{x:f.x,y:f.y+6,'text-anchor':'middle','font-size':18},svg);fl.textContent='🚩'}
+ // 今のはり
+ const tt=((o.t%720)+720)%720, am=(tt%60)/60*2*Math.PI, ah=tt/720*2*Math.PI;
+ const H=pol(ah,R-75),M=pol(am,R-24);
+ el('line',{x1:CX,y1:CY,x2:H.x,y2:H.y,stroke:'#1b4332','stroke-width':11,'stroke-linecap':'round'},svg);
+ el('line',{x1:CX,y1:CY,x2:M.x,y2:M.y,stroke:'#1b4332','stroke-width':6,'stroke-linecap':'round'},svg);
+ el('circle',{cx:CX,cy:CY,r:9,fill:'#1b4332'},svg);
+ if(!o.lock){el('circle',{cx:M.x,cy:M.y,r:22,fill:'#e8590c',opacity:.22},svg);el('circle',{cx:M.x,cy:M.y,r:12,fill:'#e8590c',stroke:'#fff','stroke-width':3},svg)}
+}
+// ===== ドラッグ =====
+function makeDrag(svg,get,set,stepFn,locked){
+ let drag=false,lastM=0;
+ const pt=ev=>{const r=svg.getBoundingClientRect();return{x:(ev.clientX-r.left)*360/r.width,y:(ev.clientY-r.top)*360/r.height}};
+ const near=p=>{const t=get();const a=(((t%60)+60)%60)/60*2*Math.PI;const M=pol(a,R-24);
+  if(Math.hypot(p.x-M.x,p.y-M.y)<42)return true;
+  // はりの線の近く
+  const vx=M.x-CX,vy=M.y-CY,L2=vx*vx+vy*vy;let u=((p.x-CX)*vx+(p.y-CY)*vy)/L2;if(u<0.35||u>1.1)return false;
+  return Math.hypot(p.x-(CX+u*vx),p.y-(CY+u*vy))<26};
+ const angM=p=>{let a=Math.atan2(p.x-CX,-(p.y-CY));if(a<0)a+=2*Math.PI;return a/(2*Math.PI)*60};
+ svg.addEventListener('pointerdown',ev=>{if(locked())return;const p=pt(ev);if(!near(p))return;drag=true;lastM=angM(p);svg.setPointerCapture(ev.pointerId)});
+ svg.addEventListener('pointermove',ev=>{if(!drag)return;const p=pt(ev);const m=angM(p);let d=m-lastM;if(d>30)d-=60;if(d<-30)d+=60;lastM=m;set(get()+d,false)});
+ const up=()=>{if(!drag)return;drag=false;const s=stepFn();set(Math.round(get()/s)*s,true)};
+ svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+ svg.addEventListener('touchstart',e=>{if(locked())return;const r=svg.getBoundingClientRect(),t=e.touches[0];const p={x:(t.clientX-r.left)*360/r.width,y:(t.clientY-r.top)*360/r.height};if(near(p))e.preventDefault()},{passive:false});
+ svg.addEventListener('touchmove',e=>{if(drag)e.preventDefault()},{passive:false});
+}
+// ===== ① うごかす =====
+const K='tokei_app_v1';
+let A={t:8*60+10,start:null,step:5,labels:true};
+try{Object.assign(A,JSON.parse(localStorage.getItem(K+'_a')||'{}'))}catch(e){}
+const c0=document.getElementById('c0');
+function calcText(start,t,labels){
+ if(start===null)return'';const d=t-start;if(d===0)return'まだ進んでいません';
+ const ad=Math.abs(d),blocks=Math.floor(ad/5),one=ad%5,word=d>0?'進んだ':'もどった';
+ let s='';
+ if(ad<60){s=blocks?`5分 × ${blocks}目もり${one?` ＋ ${one}分`:''} ＝ <span style="font-size:24px">${ad}分</span> ${word}`:`${ad}分 ${word}`}
+ else{const h=Math.floor(ad/60),m=ad%60;s=`1周 × ${h}${m?` ＋ ${m}分`:''} ＝ <span style="font-size:24px">${dur(ad)}</span> ${word}`}
+ return s}
+function draw0(){
+ const s=A.start;const hlN=(()=>{const m=((Math.round(A.t)%60)+60)%60;return m%5===0?(m===0?12:m/5):0})();
+ drawClock(c0,{t:A.t,start:s,labels:A.labels,hl:hlN});
+ document.getElementById('now0').textContent=tstr(Math.round(A.t));
+ const eb=document.getElementById('elbox');eb.style.display=s===null?'none':'';
+ if(s!==null){const d=Math.round(A.t)-s;document.getElementById('el0').textContent=(d<0?'−':'')+dur(d)}
+ document.getElementById('calc0').innerHTML=calcText(s,Math.round(A.t),A.labels);
+ const m=((Math.round(A.t)%60)+60)%60;
+ let msg='オレンジの丸を指でつかんで、長いはりを回してみよう。<br>短いはりも、いっしょに少しずつ動くよ。';
+ if(hlN&&m!==0)msg=`長いはりが数字の <b>${hlN}</b> のとき、<b>${m}分</b>（5分 × ${hlN}）だよ。数字の「${hlN}」は「${hlN}分」ではないよ。`;
+ if(m===0)msg=`長いはりが <b>12</b> のところ。ちょうど <b>${hm(Math.round(A.t)).h}時</b>。短いはりが数字ぴったりをさしているね。`;
+ if(s!==null&&Math.abs(Math.round(A.t)-s)>=60)msg+=`<br>長いはりが<b>1周</b>すると<b>1時間</b>。短いはりは、次の数字まで進むよ。`;
+ document.getElementById('msg0').innerHTML=msg;
+ try{localStorage.setItem(K+'_a',JSON.stringify(A))}catch(e){}
+}
+makeDrag(c0,()=>A.t,(v)=>{A.t=v;draw0()},()=>A.step,()=>false);
+function setStart(){A.t=Math.round(A.t);A.start=A.t;draw0()}
+function clearStart(){A.start=null;draw0()}
+function segs(id,fn){document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.remove('on'));b.classList.add('on');fn(b.dataset)})}
+segs('seg0',d=>{A.step=+d.s;A.t=Math.round(A.t/A.step)*A.step;draw0()});
+segs('seg1',d=>{A.labels=d.k==='1';draw0()});
+document.querySelectorAll('#seg0 button').forEach(b=>b.classList.toggle('on',+b.dataset.s===A.step));
+document.querySelectorAll('#seg1 button').forEach(b=>b.classList.toggle('on',(b.dataset.k==='1')===A.labels));
+// ===== ② もんだい =====
+let R0={n:0,ok:0,first:0,byType:{}};try{Object.assign(R0,JSON.parse(localStorage.getItem(K+'_r')||'{}'))}catch(e){}
+let Q=null,qStep=5,qt=0,wrongOnce=false,hintOn=false,solved=false;
+const c1=document.getElementById('c1');
+const TYPES={keika:'何分たった？',ato:'〜分たつと何時何分？',mae:'〜分前は何時何分？'};
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function newQ(){
+ const types=['keika','ato','mae'];const type=types[rnd(0,2)];
+ const s5=qStep;
+ let start=rnd(1,11)*60+rnd(0,59/s5|0)*s5, d;
+ // 半分くらいは、時をまたぐ問題にする
+ const cross=Math.random()<.55;
+ for(let k=0;k<50;k++){d=rnd(1,(55/s5)|0)*s5;const m=start%60;const crosses=type==='mae'?(m-d<0):(m+d>=60);if(crosses===cross)break}
+ Q={type,start,d,end:type==='mae'?start-d:start+d};
+ wrongOnce=false;hintOn=false;solved=false;
+ if(type==='keika'){qt=Q.end}else{qt=Q.start}
+ const qtext={keika:`🚩 <b>${tstr(Q.start)}</b> から、時計の時こく <b>${tstr(Q.end)}</b> まで、何分たった？`,
+  ato:`🚩 <b>${tstr(Q.start)}</b> から <b>${Q.d}分</b> たつと、何時何分？<br><small style="font-size:14px;color:#4a6b57">長いはりを右回りに回して、答えの時こくに合わせよう。</small>`,
+  mae:`🚩 <b>${tstr(Q.start)}</b> の <b>${Q.d}分前</b> は、何時何分？<br><small style="font-size:14px;color:#4a6b57">長いはりを<b>左回り</b>にもどして、答えの時こくに合わせよう。</small>`}[type];
+ document.getElementById('qtext').innerHTML=qtext;
+ document.getElementById('qno').textContent=`もんだい ${R0.n+1}　（${TYPES[type]}）`;
+ let h='';
+ if(type==='keika'){const ans=Q.d;const c=new Set([ans]);[ans+10,ans-10,ans+40,ans-5,ans+5,100-ans,ans+60].forEach(v=>{if(v>0&&v<120&&c.size<4&&v%s5===0)c.add(v)});
+  h=`<div class="chs">${[...c].sort(()=>Math.random()-.5).map(v=>`<button onclick="ansK(this,${v})">${v}分</button>`).join('')}</div>`}
+ else h=`<div class="row"><button class="or" onclick="ansT()">✅ これで答える</button></div>`;
+ document.getElementById('qarea').innerHTML=h+'<div id="fb"></div>';
+ draw1();
+}
+function draw1(){
+ const lock=Q.type==='keika'||solved;
+ const showStart=Q.type==='keika'||hintOn||solved?Q.start:Q.start; // スタートは常に表示
+ drawClock(c1,{t:qt,start:showStart,labels:hintOn||solved||Q.type==='keika'&&hintOn,lock});
+ document.getElementById('now1').textContent=tstr(Math.round(qt));
+ const d=Math.round(qt)-Q.start;
+ document.getElementById('elbox1').style.visibility=(Q.type==='keika'&&!hintOn&&!solved)?'hidden':'visible';
+ document.getElementById('el1').textContent=(d<0?'−':'')+dur(d);
+ document.getElementById('calc1').innerHTML=(hintOn||solved)?calcText(Q.start,Math.round(qt),true):'';
+ document.getElementById('qsc').textContent=`せいかい ${R0.ok}`;
+ recShow();
+}
+makeDrag(c1,()=>qt,(v)=>{qt=v;draw1()},()=>qStep,()=>!Q||Q.type==='keika'||solved);
+function hint(){hintOn=true;draw1();
+ const fb=document.getElementById('fb');if(solved)return;
+ const m=Q.start%60;
+ if(Q.type==='keika')fb.innerHTML=`<div class="fb ng">💡 色のついた部分が、はりが進んだところ。白い線で区切られた<b>5分のかたまり</b>がいくつあるか数えよう。</div>`;
+ else if(Q.type==='ato')fb.innerHTML=`<div class="fb ng">💡 ${Q.d}分は「5分 × ${Q.d/5|0}目もり」${Q.d%5?`＋${Q.d%5}分`:''}。${m+Q.d>=60?'とちゅうで長いはりが12をこえると、短いはりが次の数字に進むよ。':''}</div>`;
+ else fb.innerHTML=`<div class="fb ng">💡 ${Q.d}分もどすには、長いはりを左回りに「5分 × ${Q.d/5|0}目もり」${Q.d%5?`＋${Q.d%5}分`:''}。${m-Q.d<0?'12をこえてもどると、短いはりも前の数字にもどるよ。':''}</div>`;
+}
+function finish(ok){
+ if(!solved){R0.n++;if(!wrongOnce){R0.ok++;}const b=R0.byType[Q.type]||{n:0,ok:0};b.n++;if(!wrongOnce)b.ok++;R0.byType[Q.type]=b;try{localStorage.setItem(K+'_r',JSON.stringify(R0))}catch(e){}}
+ solved=true;
+}
+function ansK(btn,v){if(solved)return;
+ if(v===Q.d){btn.classList.add('ok');finish();hintOn=true;draw1();
+  document.getElementById('fb').innerHTML=`<div class="fb ok">⭕ せいかい！ ${calcText(Q.start,Q.end,true).replace(/<[^>]+>/g,'')}。</div><div class="row"><button class="main" onclick="newQ()">つぎのもんだい ▶</button></div>`}
+ else{btn.classList.add('ng');btn.disabled=true;wrongOnce=true;hint()}}
+function ansT(){if(solved)return;const t=Math.round(qt);
+ if(t===Q.end){finish();draw1();document.getElementById('fb').innerHTML=`<div class="fb ok">⭕ せいかい！ ${tstr(Q.start)} の ${Q.d}分${Q.type==='mae'?'前':'後'}は <b>${tstr(Q.end)}</b>。</div><div class="row"><button class="main" onclick="newQ()">つぎのもんだい ▶</button></div>`}
+ else{wrongOnce=true;const d=t-Q.start;
+  let why='';if(Q.type==='ato'&&d<0)why='はりが左回りに動いているよ。右回りに回そう。';else if(Q.type==='mae'&&d>0)why='「前」は、はりを左回りにもどすよ。';else why=`今は ${Q.type==='mae'?Math.abs(d)+'分もどした':d+'分進んだ'}ところ。あと ${Math.abs(Math.abs(d)-Q.d)}分 ${Math.abs(d)<Q.d?(Q.type==='mae'?'もどそう':'進めよう'):'もどしすぎ（進みすぎ）'}。`;
+  hintOn=true;draw1();document.getElementById('fb').innerHTML=`<div class="fb ng">もう少し！ ${why}</div>`}}
+function recShow(){const b=R0.byType;document.getElementById('rec').innerHTML=`ぜんぶで ${R0.n}問、1回でせいかい ${R0.ok}問<br>`+Object.keys(TYPES).map(k=>`${TYPES[k]}：${b[k]?`${b[k].ok}/${b[k].n}`:'まだ'}`).join('<br>')}
+function copyRec(){const b=R0.byType;const s=`【時計と時間アプリ きろく】\nぜんぶで${R0.n}問、1回でせいかい${R0.ok}問\n`+Object.keys(TYPES).map(k=>`${TYPES[k]}：${b[k]?`${b[k].ok}/${b[k].n}`:'まだ'}`).join('\n');
+ const done=()=>alert('コピーしました。LINEにはりつけて送ってください。');
+ if(navigator.clipboard)navigator.clipboard.writeText(s).then(done,()=>prompt('この文をコピーしてください',s));else prompt('この文をコピーしてください',s)}
+segs('segQ',d=>{qStep=+d.q;newQ()});
+function tab(i){document.querySelectorAll('.tabs button').forEach((b,j)=>b.classList.toggle('on',i===j));document.querySelectorAll('.page').forEach((p,j)=>p.classList.toggle('on',i===j));window.scrollTo(0,0)}
+function help(on){document.getElementById('help').classList.toggle('on',!!on)}
+draw0();newQ();
+</script></body></html>

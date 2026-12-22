@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>仕訳のその後を追いかけよう｜全商・日商簿記3級 決算の流れ</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:#f3f1ea;color:#22303f}
+header{background:#1f5f5b;color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0}header .sub{font-size:11.5px;opacity:.9}
+.hb{background:#fff;color:#1f5f5b;border:none;border-radius:50%;width:32px;height:32px;font-size:19px;font-weight:800}
+.tabs{display:flex;gap:4px;max-width:620px;margin:8px auto 0;padding:0 8px}
+.tabs button{flex:1;border:none;border-radius:12px 12px 0 0;padding:9px 0;font-size:12px;font-weight:800;background:#d6e6e3;color:#1f5f5b}
+.tabs button.on{background:#fff}
+main{max-width:620px;margin:0 auto;padding:0 8px 40px}
+.page{display:none;background:#fff;border-radius:0 0 14px 14px;padding:10px 12px 16px}.page.on{display:block}
+.card{border:2px solid #e3e8e6;border-radius:12px;padding:10px;margin:10px 0}
+.lab{font-size:13px;font-weight:800;color:#4d6b67;margin:8px 0 4px}
+.tr{font-size:17px;font-weight:800;line-height:1.6}
+.flow{display:flex;gap:3px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.flow span{font-size:12px;font-weight:800;padding:4px 8px;border-radius:10px;background:#eef2f1;color:#8a9a97}
+.flow span.on{background:#1f5f5b;color:#fff;animation:pop .35s}.flow i{color:#b9c6c3;font-style:normal}
+@keyframes pop{0%{transform:scale(1.25)}100%{transform:scale(1)}}
+table{border-collapse:collapse;width:100%}
+.jr td,.jr th{border:1px solid #cfd8d6;padding:5px 6px;font-size:15px}
+.jr th{background:#eef2f1;font-size:13px}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.taccs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tacc{border:2px solid #cfd8d6;border-radius:8px;padding:4px 6px;font-size:13px}
+.tacc.hit{border-color:#e8590c;background:#fff8f1}
+.tacc .nm{text-align:center;font-weight:800;border-bottom:2px solid #22303f;padding-bottom:2px}
+.tacc .cols{display:grid;grid-template-columns:1fr 1fr}
+.tacc .cols>div{padding:2px 3px;min-height:20px}.tacc .cols>div:first-child{border-right:2px solid #22303f}
+.tacc .e{display:flex;justify-content:space-between;gap:4px}.tacc .e.new{background:#ffe8cc;font-weight:800;border-radius:3px}
+.fs{display:grid;grid-template-columns:1fr;gap:8px}
+.st{border:2px solid #1f5f5b;border-radius:10px;overflow:hidden;font-size:14.5px}
+.st .r span:last-child,.tacc .e span:last-child{white-space:nowrap}
+.st .h{background:#1f5f5b;color:#fff;text-align:center;font-weight:800;padding:3px;font-size:13px}
+.st .b{display:grid;grid-template-columns:1fr 1fr}.st .b>div{padding:3px 4px}.st .b>div:first-child{border-right:1px solid #cfd8d6}
+.st .r{display:flex;justify-content:space-between;gap:3px}.st .r.ch{background:#ffe8cc;font-weight:800;border-radius:3px}
+.st .r.pf{color:#c92a2a;font-weight:800}
+.eq{background:#fff4e6;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:15px;line-height:1.7;font-weight:700;text-align:center}
+.msg{background:#e8f4f2;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:15px;line-height:1.7}
+.ask{background:#fff3e0;border:3px solid #e8590c;border-radius:12px;padding:10px;margin-top:8px}
+.ask p{margin:0 0 6px;font-weight:800}
+.chs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.chs.two{grid-template-columns:1fr 1fr}
+.chs button{border:2px solid #1f5f5b;background:#fff;border-radius:10px;padding:11px 4px;font-size:16px;font-weight:800;color:#22303f}
+.chs button.ok{background:#c8e6c9;border-color:#2e7d32}.chs button.ng{background:#ffcdd2;border-color:#c62828}
+.big{width:100%;border:none;border-radius:12px;padding:13px;font-size:16.5px;font-weight:800;background:#e8590c;color:#fff;margin-top:10px}
+.big.sec{background:#d6e0de;color:#22303f}
+.prog{display:flex;gap:3px;margin:4px 0}.prog i{flex:1;height:6px;border-radius:3px;background:#e3e8e6}.prog i.on{background:#66a80f}.prog i.now{background:#f59f00}
+.box4{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.box4 button{border:3px solid;border-radius:12px;padding:12px 4px;font-size:15px;font-weight:800;background:#fff;line-height:1.4}
+.box4 .bl{border-color:#1971c2;color:#1971c2}.box4 .br{border-color:#5f3dc4;color:#5f3dc4}.box4 .pl{border-color:#c92a2a;color:#c92a2a}.box4 .pr{border-color:#2b8a3e;color:#2b8a3e}
+.box4 small{display:block;font-size:12px;font-weight:700;color:#555}
+.acc{font-size:26px;font-weight:900;text-align:center;margin:8px 0}
+.fb{margin-top:8px;padding:8px 10px;border-radius:10px;font-size:15px;line-height:1.7}.fb.ok{background:#e8f5e9}.fb.ng{background:#fff3e0}
+.wsc{overflow-x:auto;border:1px solid #cfd8d6;border-radius:8px}
+.ws{font-size:12px;min-width:640px}
+.ws td,.ws th{border:1px solid #cfd8d6;padding:4px 4px;white-space:nowrap}
+.ws th{background:#eef2f1}.ws td:first-child,.ws th:first-child{position:sticky;left:0;background:#fff;z-index:1;font-weight:700}
+.ws th:first-child{background:#eef2f1}
+.ws tr.cur td{background:#fff4e6}.ws tr.cur td:first-child{background:#ffe8cc}
+.ws td.put{background:#d3f9d8;font-weight:800}.ws td.adj{background:#fff3bf;font-weight:800}
+.ws tr.tot td{font-weight:800;border-top:2px solid #22303f}
+.rec{background:#eef4f3;border-radius:12px;padding:10px;font-size:15px;line-height:1.9}
+.copy{margin-top:8px;border:none;background:#06c755;color:#fff;border-radius:10px;padding:10px 14px;font-size:15px;font-weight:700}
+p{line-height:1.75}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;padding:18px}.modal.on{display:flex;align-items:center}
+.modal .in{background:#fff;border-radius:14px;padding:14px 16px;max-height:86vh;overflow:auto;width:100%;font-size:15px;line-height:1.75}
+.gw{font-size:13px;color:#4d6b67;margin:8px 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}.gch{background:#eef3fa;color:#1f5f5b;border:1.5px solid #1f5f5b;border-radius:16px;padding:4px 10px;font-size:13.5px;font-weight:700}
+.kbtn{display:block;width:100%;text-align:left;border:2px solid #1f5f5b;background:#fff;border-radius:12px;padding:12px;margin:8px 0;font-size:16px;color:#22303f}.kbtn small{display:block;color:#4d6b67;font-size:13px;margin-top:2px}
+.chs.one{grid-template-columns:1fr}.chs.one button{text-align:left;font-size:15.5px}
+.sw{background:#fff;border:2px dashed #1f5f5b;border-radius:10px;padding:6px 10px;margin-top:8px;font-weight:700;text-align:center}
+.tacc .nm{cursor:pointer;text-decoration:underline dotted}
+.sc{background:#fff;border:2px solid #e3e8e6;border-radius:12px;padding:10px 8px 6px;margin-top:8px;text-align:center}.beam{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-bottom:6px solid #8d6e3f;padding-bottom:4px;transition:transform 1.2s cubic-bezier(.3,1.6,.5,1);transform-origin:50% 100%}
+.pan{background:#fbf4e6;border:2px solid #8d6e3f;border-radius:10px 10px 22px 22px;padding:4px 6px;line-height:1.35}.pan small{display:block;font-size:11.5px;font-weight:700;color:#555}.pan b{font-size:17px}
+.ful{width:0;height:0;margin:0 auto;border-left:16px solid transparent;border-right:16px solid transparent;border-bottom:22px solid #8d6e3f}.scm{margin:4px 0 0;font-weight:700;color:#c62828;font-size:14.5px}.scm.ok{color:#2e7d32}
+</style></head><body>
+<header><div><h1>仕訳のその後を追いかけよう</h1><div class="sub"><span id="modeName">全商簿記3級</span> ― 仕訳から財務諸表までの流れ　<u onclick="openMode()" style="cursor:pointer">検定を変える</u></div></div><button class="hb" onclick="help(1)">？</button></header>
+<div class="tabs"><button class="on" onclick="tab(0)">① 流れを見る</button><button onclick="tab(1)">② どの表へ？</button><button onclick="tab(2)">③ 決算の型</button><button onclick="tab(3)">④ 精算表</button><button onclick="tab(4)">⑤ きろく</button></div>
+<main>
+<div class="page on" id="p0"></div>
+<div class="page" id="p1"></div>
+<div class="page" id="pk"></div>
+<div class="page" id="p2"></div>
+<div class="page" id="p3"></div>
+</main>
+<div class="modal" id="modeBox"><div class="in"><h3 style="margin-top:0;color:#1f5f5b">どの検定の勉強をする？</h3>
+<button class="kbtn" onclick="pickMode('z')"><b>全商簿記実務検定 3級</b><small>商業高校で受ける検定。減価償却は直接法。</small></button>
+<button class="kbtn" onclick="pickMode('n')"><b>日商簿記検定 3級</b><small>商工会議所の検定。減価償却は直接法と間接法。</small></button>
+<p style="font-size:13px;color:#4d6b67">あとから、上の「検定を変える」で切りかえられます。きろくは消えません。</p></div></div>
+<div class="modal" id="help"><div class="in"><h3 style="margin-top:0;color:#1f5f5b">使い方</h3>
+<b>① 流れを見る</b>：みどり商店の1か月の取引を1つずつ進めます。仕訳が、元帳 → 試算表 → 損益計算書・貸借対照表へ流れていくのを見ます。進める前に「この取引で利益は増える？」と聞かれます。<br>
+<b>② どの表へ？</b>：勘定科目が、貸借対照表（B/S）の左右・損益計算書（P/L）の左右のどこに入るかを答えます。<br>
+<b>③ 決算の型</b>：しいくり・くりしい（期首の商品あり）、貸倒引当金の差額補充法、減価償却（取得原価でわる。全商3級は直接法、日商3級は直接法と間接法）、損益勘定への振替と資本金、貸借対照表の書き方の決まり。数字は毎回変わります。青いボタンで、ことばの意味とたとえが見られます。<br><b>④ 精算表</b>：決算整理（売れ残りの商品・貸倒引当金・減価償却。全商3級は直接法）をしてから、精算表の1行ずつ、金額をどの欄に書くか決めます。最後に当期純利益で左右がそろいます。<br>
+<b>⑤ きろく</b>：結果を先生に送れます。<br>①の元帳の勘定科目の名前をタップしても、ことばの意味が出ます。<br><br>
+いちばん大事なこと：<b>損益計算書の「収益−費用」と、貸借対照表の「左−右」は、いつも同じ金額（＝利益）</b>になります。①でずっと確かめられます。
+<button class="big sec" onclick="help(0)">とじる</button></div></div>
+<script>
+// ===== 勘定科目 =====
+const CAT={現金:'資産',売掛金:'資産',備品:'資産',繰越商品:'資産',買掛金:'負債',資本金:'純資産',売上:'収益',仕入:'費用',支払家賃:'費用',給料:'費用',貸倒引当金繰入:'費用',減価償却費:'費用',貸倒引当金:'資産控除',備品減価償却累計額:'資産控除'};
+const DEBIT=c=>c==='資産'||c==='費用';
+const ORDER=['現金','売掛金','繰越商品','備品','買掛金','貸倒引当金','備品減価償却累計額','資本金','売上','仕入','給料','支払家賃','貸倒引当金繰入','減価償却費'];
+const fmt=n=>n.toLocaleString('ja-JP');
+// ===== 取引 =====
+const TX=[
+ {t:'現金100,000円を元入れして、みどり商店を開業した。',d:[['現金',100000]],c:[['資本金',100000]],p:'same',why:'お店のお金（資産）と、元手（資本金）が同時に増えただけ。もうけも損もない。'},
+ {t:'商品60,000円を仕入れ、代金は掛けとした。',d:[['仕入',60000]],c:[['買掛金',60000]],p:'down',why:'三分法では、仕入は「費用」として記録する。だから、この時点では利益が減って見える。<b>本当は売れ残りの分は損ではない</b>ので、決算で直す（③の「しーくりくりしー」）。'},
+ {t:'商品を50,000円で売り上げ、代金は掛けとした。',d:[['売掛金',50000]],c:[['売上',50000]],p:'up',why:'売上（収益）が増えたので、利益が増える。お金はまだもらっていないが、売掛金（資産）が増えた。'},
+ {t:'商品を30,000円で売り上げ、代金は現金で受け取った。',d:[['現金',30000]],c:[['売上',30000]],p:'up',why:'売上（収益）が増えたので、利益が増える。'},
+ {t:'備品40,000円を買い、代金は現金で支払った。',d:[['備品',40000]],c:[['現金',40000]],p:'same',why:'現金（資産）が備品（資産）に形を変えただけ。財産の合計は変わらないので、利益も変わらない。'},
+ {t:'売掛金のうち30,000円を、現金で受け取った。',d:[['現金',30000]],c:[['売掛金',30000]],p:'same',why:'「あとでもらう権利」（売掛金）が現金に変わっただけ。利益は変わらない。'},
+ {t:'買掛金のうち40,000円を、現金で支払った。',d:[['買掛金',40000]],c:[['現金',40000]],p:'same',why:'現金（資産）と借り（負債）が同じだけ減った。利益は変わらない。'},
+ {t:'今月の家賃12,000円を、現金で支払った。',d:[['支払家賃',12000]],c:[['現金',12000]],p:'down',why:'家賃は費用。費用が増えると、利益が減る。'},
+ {t:'給料15,000円を、現金で支払った。',d:[['給料',15000]],c:[['現金',15000]],p:'down',why:'給料は費用。費用が増えると、利益が減る。'},
+];
+let ADJ=[
+ {t:'【決算整理①】売れ残りの商品（期末商品棚卸高）は20,000円だった。',d:[['繰越商品',20000]],c:[['仕入',20000]],p:'up',
+  why:'売れ残りは「まだ使っていない商品」なので、費用（仕入）から外して、資産（繰越商品）にもどす。仕入が減るので<b>利益が増える</b>。いわゆる「しーくりくりしー」の後半（くりしー）。今回は期首の商品がないので、前半（しーくり）はない。'},
+ {t:'【決算整理②】売掛金の残り20,000円に対して、2%の貸倒引当金を設定する。',d:[['貸倒引当金繰入',400]],c:[['貸倒引当金',400]],p:'down',
+  why:'もらえなくなるかもしれない分（20,000円×2%＝400円）を、前もって費用にする。費用が増えるので利益が減る。貸倒引当金は「売掛金を減らす見積もり」なので、貸方（右）に書く。'},
+ {t:'【決算整理③】備品について、減価償却費4,000円を計上する（間接法）。',d:[['減価償却費',4000]],c:[['備品減価償却累計額',4000]],p:'down',
+  why:'備品は使うほど価値が下がる。その分を費用（減価償却費）にする。間接法では、備品を直接減らさず、「備品減価償却累計額」を貸方（右）に書く。'},
+];
+const ADJ_N=ADJ.slice();
+const ADJ_Z=ADJ.slice(0,2).concat([{t:'【決算整理③】備品について、減価償却費4,000円を計上する（直接法）。',d:[['減価償却費',4000]],c:[['備品',4000]],p:'down',why:'備品は使うほど価値が下がる。その分を費用（減価償却費）にする。全商3級は直接法なので、備品そのものを4,000円減らす。備品は36,000円になる。'}]);
+// ===== 帳簿の計算 =====
+function post(list){const L={};list.forEach((x,i)=>{x.d.forEach(([a,m])=>{(L[a]=L[a]||{d:[],c:[]}).d.push({m,i,x})});x.c.forEach(([a,m])=>{(L[a]=L[a]||{d:[],c:[]}).c.push({m,i,x})})});return L}
+function bal(L,a){const e=L[a];if(!e)return 0;const s=e.d.reduce((p,q)=>p+q.m,0)-e.c.reduce((p,q)=>p+q.m,0);return s} // 借方−貸方
+function statements(L){
+ const accs=ORDER.filter(a=>L[a]);
+ const bsL=[],bsR=[],plL=[],plR=[];
+ accs.forEach(a=>{const b=bal(L,a),c=CAT[a];
+  if(c==='資産')bsL.push([a,b]);else if(c==='資産控除')bsR.push([a,-b]);else if(c==='負債'||c==='純資産')bsR.push([a,-b]);else if(c==='費用')plL.push([a,b]);else if(c==='収益')plR.push([a,-b])});
+ const sum=x=>x.reduce((p,q)=>p+q[1],0);
+ return{bsL,bsR,plL,plR,profitPL:sum(plR)-sum(plL),profitBS:sum(bsL)-sum(bsR)}}
+// ===== 記録 =====
+const K='boki_sonogo_v1';
+let R={p:{},cls:{n:0,ok:0},ws:{n:0,ok:0},adjP:{}};try{Object.assign(R,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(R))}catch(e){}};
+// ===== ① 流れを見る =====
+let F={i:0,stage:'ask',answered:false,lit:0};
+function jr(x){const n=Math.max(x.d.length,x.c.length);let h='<table class="jr"><tr><th>借方科目</th><th>金額</th><th>貸方科目</th><th>金額</th></tr>';
+ for(let k=0;k<n;k++){const d=x.d[k],c=x.c[k];h+=`<tr><td>${d?d[0]:''}</td><td class="num">${d?fmt(d[1]):''}</td><td>${c?c[0]:''}</td><td class="num">${c?fmt(c[1]):''}</td></tr>`}return h+'</table>'}
+function tacc(L,a,hiIdx){const e=L[a];const row=arr=>arr.map(q=>`<div class="e ${q.i===hiIdx?'new':''}"><span>${q.i<TX.length?String.fromCharCode(0x2460+q.i):'決'}</span><span>${fmt(q.m)}</span></div>`).join('');
+ return`<div class="tacc ${e.d.concat(e.c).some(q=>q.i===hiIdx)?'hit':''}"><div class="nm">${a}</div><div class="cols"><div>${row(e.d)}</div><div>${row(e.c)}</div></div></div>`}
+function stBox(title,L,R2,profit,side,changed){
+ const r=(arr)=>arr.map(([a,v])=>`<div class="r ${changed.includes(a)?'ch':''}"><span>${a.replace('備品減価償却累計額','減価償却累計額')}</span><span>${fmt(v)}</span></div>`).join('');
+ const pf=profit!==0?`<div class="r pf"><span>${profit>0?'当期純利益':'当期純損失'}</span><span>${fmt(Math.abs(profit))}</span></div>`:'';
+ // 利益は「少ない側」に入れて左右をそろえる
+ const left=r(L)+(side==='PL'&&profit>0||side==='BS'&&profit<0?pf:''),right=r(R2)+(side==='BS'&&profit>0||side==='PL'&&profit<0?pf:'');
+ return`<div class="st"><div class="h">${title}</div><div class="b"><div>${left||'&nbsp;'}</div><div>${right||'&nbsp;'}</div></div></div>`}
+function draw0(){
+ const all=TX;const i=F.i;const x=all[i];
+ let h=`<div class="prog">${TX.map((_,k)=>`<i class="${k<i?'on':k===i?'now':''}"></i>`).join('')}</div>`;
+ h+=`<div class="card"><div class="lab">取引 ${i+1} / ${TX.length}</div><div class="tr">${x.t}</div><div class="lab">仕訳</div>${jr(x)}</div>`;
+ h+=`<div class="flow">${['取引','仕訳','元帳に転記','試算表','財務諸表'].map((n,k)=>`<span class="${k<F.lit?'on':''}">${n}</span>`).join('<i>→</i>')}</div>`;
+ if(F.stage==='ask'){h+=`<div class="ask"><p>🤔 この取引で、お店の利益（もうけ）はどうなる？</p><div class="chs"><button onclick="ans0(this,'up')">増える</button><button onclick="ans0(this,'same')">変わらない</button><button onclick="ans0(this,'down')">減る</button></div><div id="f0"></div></div>`}
+ const upto=F.stage==='ask'?i:i+1;const L=post(all.slice(0,upto));
+ if(F.stage!=='ask'){
+  const changed=[...x.d,...x.c].map(z=>z[0]);
+  h+=`<div class="lab">総勘定元帳（Tフォーム）　オレンジ＝今の取引、①②…＝取引の番号</div><div class="taccs">${ORDER.filter(a=>L[a]).sort((a,b)=>(changed.includes(b)?1:0)-(changed.includes(a)?1:0)).map(a=>tacc(L,a,i)).join('')}</div>`;
+  const S=statements(L);
+  h+=`<div class="lab">財務諸表（今の時点）</div><div class="fs">${stBox('損益計算書（P/L）',S.plL,S.plR,S.profitPL,'PL',changed)}${stBox('貸借対照表（B/S）',S.bsL,S.bsR,S.profitBS,'BS',changed)}</div>`;
+  {const sL=S.bsL.reduce((p,q)=>p+q[1],0),sR=S.bsR.reduce((p,q)=>p+q[1],0);h+=`<div class="lab">てんびんで見る貸借対照表（もうけは、まだ右の皿にのっていない）</div>`+scaleHTML(sL,sR)}
+  h+=`<div class="eq">P/L：収益 − 費用 ＝ ${fmt(S.profitPL)}円<br>B/S：左（資産）− 右（負債・純資産）＝ ${fmt(S.profitBS)}円<br>${S.profitPL===S.profitBS?(S.profitPL<0?'👉 いつも同じ金額になる！ マイナスは損失（決算整理の前なので、仕入の全額が費用になっている）':'👉 いつも同じ金額になる！ これが利益'):''}</div>`;
+  h+=`<div class="msg">💡 ${x.why}</div>`;
+  h+=i<TX.length-1?`<button class="big" onclick="F.i++;F.stage='ask';F.lit=0;draw0();scrollTo(0,0)">次の取引へ ▶</button>`:`<div class="msg" style="background:#e8f5e9">✅ 1か月の取引がすべて終わった。でも、まだ「売れ残りの商品」などを直していないので、本当の利益ではない。③で決算整理の型を練習するか、④の精算表で決算整理をしよう。</div><button class="big" onclick="tab(2)">③ 決算の型へ ▶</button><button class="big sec" onclick="tab(3)">④ 精算表へ ▶</button>`;
+ }
+ h+=`<button class="big sec" onclick="if(confirm('取引1から見なおしますか？')){F={i:0,stage:'ask',lit:0};draw0()}">取引1から見なおす</button>`;
+ document.getElementById('p0').innerHTML=h;
+}
+function ans0(btn,v){const x=TX[F.i];btn.parentNode.querySelectorAll('button').forEach(b=>b.disabled=true);
+ const ok=v===x.p;btn.classList.add(ok?'ok':'ng');if(!(F.i in R.p)){R.p[F.i]=ok;save()}
+ const lab={up:'増える',same:'変わらない',down:'減る'}[x.p];
+ document.getElementById('f0').innerHTML=`<div class="fb ${ok?'ok':'ng'}">${ok?'⭕ そのとおり！':'答えは「'+lab+'」。'}　流れを見てみよう。</div>`;
+ setTimeout(()=>{F.stage='show';F.lit=1;draw0();let k=1;const t=setInterval(()=>{k++;F.lit=k;const fl=document.querySelector('#p0 .flow');if(fl)fl.querySelectorAll('span').forEach((s,j)=>s.classList.toggle('on',j<k));if(k>=5)clearInterval(t)},350)},ok?600:1400)}
+// ===== ② どの表へ？ =====
+const CLS_ALL=[['現金','bl'],['売掛金','bl'],['備品','bl'],['繰越商品','bl'],['建物','bl'],['受取手形','bl'],['貸付金','bl'],['前払家賃','bl'],
+ ['買掛金','br'],['借入金','br'],['支払手形','br'],['未払金','br'],['資本金','br'],['貸倒引当金','br'],['備品減価償却累計額','br'],['前受金','br'],
+ ['仕入','pl'],['給料','pl'],['支払家賃','pl'],['水道光熱費','pl'],['減価償却費','pl'],['貸倒引当金繰入','pl'],['支払利息','pl'],['通信費','pl'],
+ ['売上','pr'],['受取利息','pr'],['受取手数料','pr'],['受取家賃','pr'],['前払金','bl'],['土地','bl'],['車両運搬具','bl'],['未収金','bl']];
+const N_ONLY=[],Z_OUT=['備品減価償却累計額','前払家賃'];
+let CLS=CLS_ALL;
+const WHY={bl:'持っている財産・あとでもらえる権利＝資産 → 貸借対照表の左（借方）',br:'あとで払う義務（負債）や元手（純資産）→ 貸借対照表の右（貸方）',pl:'もうけを減らすもの＝費用 → 損益計算書の左（借方）',pr:'もうけを生むもの＝収益 → 損益計算書の右（貸方）'};
+const SPECIAL={前払金:'商品を受け取る前に払った代金＝あとで商品を受け取れる権利なので資産。',未収金:'商品以外の物を売って、まだもらっていないお金＝資産。',貸倒引当金:'資産（売掛金など）を減らす見積もり。精算表や試算表では貸方（右）に書く。貸借対照表では売掛金から差し引いて表示する。',備品減価償却累計額:'備品の価値が下がった分の合計。貸方（右）に書く。貸借対照表では備品から差し引いて表示する。',仕入:'三分法では、仕入は費用。決算で売れ残りを除いたものが「売上原価」になる。',繰越商品:'売れ残っている商品＝資産。',前払家賃:'先に払った、まだ使っていない分の家賃＝あとでサービスを受ける権利なので資産。',前受金:'先にもらったお金＝あとで商品をわたす義務なので負債。'};
+let C={q:null,wrong:false,deck:[]};
+function newCls(){if(!C.deck.length)C.deck=CLS.slice().sort(()=>Math.random()-.5);C.q=C.deck.pop();C.wrong=false;draw1()}
+function draw1(){const[a]=C.q;
+ document.getElementById('p1').innerHTML=`<p style="margin:4px 0">この勘定科目の残高は、どこに入る？</p><div class="acc">${a}</div>
+ <div class="box4"><button class="bl" onclick="ans1(this,'bl')">貸借対照表<small>左（借方）</small></button><button class="br" onclick="ans1(this,'br')">貸借対照表<small>右（貸方）</small></button>
+ <button class="pl" onclick="ans1(this,'pl')">損益計算書<small>左（借方）</small></button><button class="pr" onclick="ans1(this,'pr')">損益計算書<small>右（貸方）</small></button></div>
+ <div id="f1"></div><p style="font-size:13.5px;color:#4d6b67">きろく：${R.cls.n}問中 1回で正解 ${R.cls.ok}問</p>`}
+function ans1(btn,v){const[a,ans]=C.q;
+ if(v===ans){btn.style.background='#d3f9d8';document.querySelectorAll('#p1 .box4 button').forEach(b=>b.disabled=true);R.cls.n++;if(!C.wrong)R.cls.ok++;save();
+  document.getElementById('f1').innerHTML=`<div class="fb ok">⭕ ${WHY[ans]}${SPECIAL[a]?'<br>📝 '+SPECIAL[a]:''}</div><button class="big" onclick="newCls()">次の科目 ▶</button>`}
+ else{btn.style.background='#ffe3e3';btn.disabled=true;C.wrong=true;document.getElementById('f1').innerHTML=`<div class="fb ng">ちがうよ。「持っている物・権利？」「払う義務・元手？」「もうけを減らす？」「もうけを生む？」のどれか考えよう。</div>`}}
+// ===== ③ 精算表 =====
+let W={phase:'adj',ai:0,aAns:false,ri:0,put:{},wrong:false,profitDone:false};
+function wsData(withAdj){
+ const L0=post(TX),L1=post(TX.concat(withAdj?ADJ:[]));
+ const rows=ORDER.filter(a=>L1[a]).map(a=>{const tb=L0[a]?bal(L0,a):0;const adjD=ADJ.slice(0,withAdj?ADJ.length:0).flatMap(x=>x.d).filter(z=>z[0]===a).reduce((p,q)=>p+q[1],0);const adjC=ADJ.slice(0,withAdj?ADJ.length:0).flatMap(x=>x.c).filter(z=>z[0]===a).reduce((p,q)=>p+q[1],0);
+  const fin=tb+adjD-adjC;const c=CAT[a];const where=(c==='資産')?'bsD':(c==='資産控除'||c==='負債'||c==='純資産')?'bsC':(c==='費用')?'plD':'plC';
+  return{a,tbD:tb>0?tb:0,tbC:tb<0?-tb:0,adjD,adjC,amt:Math.abs(fin),where,inTB:!!L0[a]}});
+ return rows}
+function draw2(){
+ let h='';
+ if(W.phase==='adj'){
+  const x=ADJ[W.ai];
+  h+=`<p style="margin:4px 0">決算整理は、試算表の金額を「本当の金額」に直す作業。3つ行おう。</p><div class="card"><div class="lab">決算整理 ${W.ai+1} / 3</div><div class="tr">${x.t}</div><div class="lab">仕訳</div>${jr(x)}</div>`;
+  if(!W.aAns)h+=`<div class="ask"><p>🤔 この決算整理で、利益はどうなる？</p><div class="chs"><button onclick="ans2a(this,'up')">増える</button><button onclick="ans2a(this,'same')">変わらない</button><button onclick="ans2a(this,'down')">減る</button></div><div id="f2"></div></div>`;
+  else{h+=`<div class="msg">💡 ${x.why}</div><button class="big" onclick="W.ai++;W.aAns=false;if(W.ai>=ADJ.length){W.phase='rows';W.ri=0}draw2();scrollTo(0,0)">${W.ai<ADJ.length-1?'次の決算整理へ ▶':'精算表を仕上げる ▶'}</button>`}
+  h+=wsTable(false,W.ai+(W.aAns?1:0));
+ }else{
+  const rows=wsData(true);
+  if(W.ri<rows.length){const r=rows[W.ri];
+   h+=`<p style="margin:4px 0">オレンジの行の金額（試算表 ± 修正記入）を、どの欄に書く？</p><div class="acc" style="font-size:21px">${r.a}　<span style="color:#e8590c">${fmt(r.amt)}円</span></div>
+   <div class="box4"><button class="pl" onclick="ans2(this,'plD')">損益計算書<small>借方（左）</small></button><button class="pr" onclick="ans2(this,'plC')">損益計算書<small>貸方（右）</small></button>
+   <button class="bl" onclick="ans2(this,'bsD')">貸借対照表<small>借方（左）</small></button><button class="br" onclick="ans2(this,'bsC')">貸借対照表<small>貸方（右）</small></button></div><div id="f2"></div>`}
+  else if(!W.profitDone){const t=totals(rows);
+   h+=`<div class="msg">すべての行を書き入れた。合計をくらべると…<br>損益計算書：借方 ${fmt(t.plD)} ／ 貸方 ${fmt(t.plC)}<br>貸借対照表：借方 ${fmt(t.bsD)} ／ 貸方 ${fmt(t.bsC)}</div>
+   <div class="ask"><p>🤔 左右の差は、損益計算書も貸借対照表も <b>${fmt(t.plC-t.plD)}円</b>。この差を何として書き入れる？</p><div class="chs two"><button onclick="ans2p(this,true)">当期純利益</button><button onclick="ans2p(this,false)">当期純損失</button></div><div id="f2"></div></div>`}
+  else{const t=totals(rows);h+=`<div class="msg" style="background:#e8f5e9">🎉 当期純利益 <b>${fmt(t.plC-t.plD)}円</b> を、損益計算書の借方と貸借対照表の貸方に書き入れたら、どちらも左右の合計がそろった！<br>①で見たとおり、<b>P/Lの差とB/Sの差は同じ金額</b>。これが精算表のしくみ。</div><button class="big" onclick="tab(4)">⑤ きろくへ ▶</button><button class="big sec" onclick="W={phase:'adj',ai:0,aAns:false,ri:0,put:{},wrong:false,profitDone:false};draw2()">最初からやりなおす</button>`}
+  h+=wsTable(true,3);
+ }
+ document.getElementById('p2').innerHTML=h;
+}
+function totals(rows){const t={plD:0,plC:0,bsD:0,bsC:0};rows.forEach(r=>t[r.where]+=r.amt);return t}
+function wsTable(rowsPhase,adjDone){
+ const ADJS=ADJ.slice(0,adjDone);const L0=post(TX);
+ const rows=ORDER.filter(a=>L0[a]||ADJS.some(x=>x.d.concat(x.c).some(z=>z[0]===a)));
+ let tD=0,tC=0,aD=0,aC=0;const T={plD:0,plC:0,bsD:0,bsC:0};
+ const all=wsData(true);
+ let h=`<div class="lab">精算表　${rowsPhase?'緑＝書き入れた金額':'黄＝修正記入'}</div><div class="wsc"><table class="ws"><tr><th rowspan="2">勘定科目</th><th colspan="2">試算表</th><th colspan="2">修正記入</th><th colspan="2">損益計算書</th><th colspan="2">貸借対照表</th></tr><tr><th>借方</th><th>貸方</th><th>借方</th><th>貸方</th><th>借方</th><th>貸方</th><th>借方</th><th>貸方</th></tr>`;
+ rows.forEach((a,idx)=>{const tb=L0[a]?bal(L0,a):0;const d=ADJS.flatMap(x=>x.d).filter(z=>z[0]===a).reduce((p,q)=>p+q[1],0),c=ADJS.flatMap(x=>x.c).filter(z=>z[0]===a).reduce((p,q)=>p+q[1],0);
+  if(tb>0)tD+=tb;else tC-=tb;aD+=d;aC+=c;
+  const r=all.find(z=>z.a===a);const ri=all.indexOf(r);const done=rowsPhase&&ri<W.ri;
+  const cell=k=>done&&r.where===k?(T[k]+=r.amt,`<td class="num put">${fmt(r.amt)}</td>`):'<td></td>';
+  h+=`<tr class="${rowsPhase&&ri===W.ri?'cur':''}"><td>${a.replace('備品減価償却累計額','減価償却累計額')}</td><td class="num">${tb>0?fmt(tb):''}</td><td class="num">${tb<0?fmt(-tb):''}</td><td class="num ${d?'adj':''}">${d?fmt(d):''}</td><td class="num ${c?'adj':''}">${c?fmt(c):''}</td>${cell('plD')}${cell('plC')}${cell('bsD')}${cell('bsC')}</tr>`});
+ const pf=W.profitDone?(T.plC-T.plD):0;
+ if(W.profitDone)h+=`<tr><td style="color:#c92a2a">当期純利益</td><td></td><td></td><td></td><td></td><td class="num put">${fmt(pf)}</td><td></td><td></td><td class="num put">${fmt(pf)}</td></tr>`;
+ h+=`<tr class="tot"><td>合計</td><td class="num">${fmt(tD)}</td><td class="num">${fmt(tC)}</td><td class="num">${aD?fmt(aD):''}</td><td class="num">${aC?fmt(aC):''}</td><td class="num">${rowsPhase?fmt(T.plD+pf):''}</td><td class="num">${rowsPhase?fmt(T.plC):''}</td><td class="num">${rowsPhase?fmt(T.bsD):''}</td><td class="num">${rowsPhase?fmt(T.bsC+pf):''}</td></tr></table></div><p style="font-size:12.5px;color:#4d6b67;margin:4px 0">表は横にスクロールできます。</p>`;
+ return h}
+function ans2a(btn,v){const x=ADJ[W.ai];btn.parentNode.querySelectorAll('button').forEach(b=>b.disabled=true);const ok=v===x.p;btn.classList.add(ok?'ok':'ng');if(!(W.ai in R.adjP)){R.adjP[W.ai]=ok;save()}
+ setTimeout(()=>{W.aAns=true;draw2()},ok?500:1100)}
+function ans2(btn,v){const rows=wsData(true);const r=rows[W.ri];
+ if(v===r.where){R.ws.n++;if(!W.wrong)R.ws.ok++;save();W.ri++;W.wrong=false;draw2()}
+ else{btn.style.background='#ffe3e3';btn.disabled=true;W.wrong=true;const c=CAT[r.a];
+  const hint=c==='資産控除'?'資産を減らす見積もりの科目は、貸借対照表の貸方（右）に書くよ。':c==='資産'?'持っている財産・権利（資産）だね。':c==='費用'?'もうけを減らすもの（費用）だね。':c==='収益'?'もうけを生むもの（収益）だね。':'払う義務（負債）や元手（純資産）だね。';
+  document.getElementById('f2').innerHTML=`<div class="fb ng">${hint}${r.a==='仕入'?' 仕入は、決算整理で売れ残りを除いた「売上原価」として損益計算書へ。':''}</div>`}}
+function ans2p(btn,v){if(v){W.profitDone=true;draw2()}else{btn.classList.add('ng');btn.disabled=true;document.getElementById('f2').innerHTML='<div class="fb ng">損益計算書で貸方（収益）のほうが多いね。収益が多いのは、もうけ（利益）が出たとき。</div>'}}
+// ===== ④ きろく =====
+function recText(){const p=Object.values(R.p),a=Object.values(R.adjP);
+ return`① 利益の予想（取引）：${p.filter(Boolean).length}/${p.length}\n④ 利益の予想（決算整理）：${a.filter(Boolean).length}/${a.length}\n② どの表へ？：${R.cls.n}問中 1回で正解 ${R.cls.ok}問\n④ 精算表の書き入れ：${R.ws.n}行中 1回で正解 ${R.ws.ok}行`+Object.entries(KATA).map(([k,v])=>`\n③ ${v.n}：${R.kata&&R.kata[k]?R.kata[k].n+'問中 1回で正解 '+R.kata[k].ok+'問':'まだ'}`).join('')}
+function draw3(){document.getElementById('p3').innerHTML=`<div class="lab">きろく</div><div class="rec">${recText().replace(/\n/g,'<br>')}</div><button class="copy" onclick="copyRec()">📋 先生に送る文をコピー</button>
+ <button class="big sec" onclick="if(confirm('きろくを消しますか？')){R={p:{},cls:{n:0,ok:0},ws:{n:0,ok:0},adjP:{},kata:{}};save();draw3()}">きろくを消す</button>`}
+function copyRec(){const s='【仕訳のその後を追いかけよう きろく】\n'+recText();const done=()=>alert('コピーしました。LINEに貼りつけて送ってください。');
+ if(navigator.clipboard)navigator.clipboard.writeText(s).then(done,()=>prompt('この文をコピーしてください',s));else prompt('この文をコピーしてください',s)}
+function tab(i){document.querySelectorAll('.tabs button').forEach((b,j)=>b.classList.toggle('on',i===j));document.querySelectorAll('.page').forEach((p,j)=>p.classList.toggle('on',i===j));if(i===1&&!C.q)newCls();if(i===2)drawK();if(i===3)draw2();if(i===4)draw3();scrollTo(0,0)}
+function help(on){document.getElementById('help').classList.toggle('on',!!on)}
+// ===== ことばの意味（所沢商店アプリから移植＋追加） =====
+const G={
+"現金":["お店にあるお金（お札・小銭）。","レジや金庫に入っているお金。"],
+"売掛金":["商品を売ったけれど、まだもらっていないお金。「あとでもらう約束」。","ツケで売った分。月末にまとめてもらう。"],
+"貸倒引当金":["売掛金のうち「もらえないかもしれない分」を、先にメモしておくもの。本物のお金ではなく、メモ（覚悟）。","友だち50人に100円ずつ貸した。毎年1人は返してくれないので、「100円は戻らないかも」と覚悟しておく。"],
+"貸倒引当金繰入":["貸倒引当金（もらえないかもメモ）を書き足した分。今年の費用になる。","覚悟を40円から100円に増やした → 足した60円がこれ。"],
+"差額補充法":["貸倒引当金が前から残っているとき、必要な額との「差」だけを足すやり方。","必要100円、もう40円ある → 60円だけ足す。"],
+"繰越商品":["前の年から残っていた（または年末に残った）、まだ売れていない商品。資産。","棚に残っている商品。"],
+"商品":["貸借対照表では、繰越商品を「商品」と書く。売れ残りの商品のこと。",""],
+"仕入":["売るための商品を買った金額。費用。","決算では「本当に売れた商品の分」（売上原価）に直す。"],
+"売上原価":["本当に売れた商品の仕入の値段。期首の商品＋今年の仕入−期末の商品。",""],
+"しいくり・くりしい":["売上原価を出す決算整理の合言葉。「仕入／繰越商品」（期首の商品を仕入に足す）と「繰越商品／仕入」（期末の商品を仕入から引く）。",""],
+"備品":["お店で長く使う物（机・パソコン・レジなど）。資産。","1年でなくならない道具。"],
+"減価償却費":["長く使う物が、使って古くなった分の値下がり。今年の費用になる。","600,000円のレジを8年使う → 1年に75,000円ずつ価値が下がる。"],
+"取得原価":["買ったときの値段。減価償却費は、これを耐用年数でわる（定額法）。","帳簿に今残っている金額でわるのはまちがい。"],
+"直接法":["減価償却で、備品そのものを減らすやり方。仕訳は「減価償却費／備品」。",""],
+"間接法":["減価償却で、備品は減らさず、「備品減価償却累計額」をたしていくやり方。仕訳は「減価償却費／備品減価償却累計額」。","備品は買った値段のまま残るので、いくらで買ったかが分かる。"],
+"備品減価償却累計額":["間接法で、備品の値下がりを毎年たしていった合計。貸方（右）に書く。","備品の値段から引くと、今の価値が分かる。"],
+"買掛金":["商品を買ったけれど、まだ払っていないお金。「あとで払う約束」。","問屋さんへのツケ。"],
+"資本金":["お店のもとで。店主が出したお金と、これまでのもうけ。","もうけが出ると増える。"],
+"売上":["商品を売って入った（入る）金額。収益の中心。",""],
+"損益":["決算のときだけ使う、もうけを計算するための集計の勘定。左に費用、右に収益を集める。","右−左＝もうけ。"],
+"収益":["お店の財産が増えるもと（売上など）。右側（貸方）に書く。",""],
+"費用":["お店の財産が減るもと（仕入・給料など）。左側（借方）に書く。",""],
+"資産":["お店が持っている物（現金・売掛金・商品・備品など）。てんびんの左の皿。",""],
+"負債":["あとで払う・返す約束（買掛金・借入金など）。てんびんの右の皿。",""],
+"借方・貸方":["帳簿の左側が借方、右側が貸方。ただの「左」「右」の名前。","左＝借、右＝貸。"],
+"当期純利益":["今年1年のもうけ。収益−費用。",""],
+"繰越試算表":["次の年へ持ちこす勘定だけを並べて、左右の合計が合うかたしかめる表。",""],
+"貸借対照表":["年末にお店が持っている財産（左）と、借金・もとで（右）を並べた表。",""],
+"損益計算書":["1年間の収益（右）と費用（左）を並べて、もうけを出す表。",""],
+"精算表":["試算表から、損益計算書と貸借対照表までを1枚で作る表。",""],
+"給料":["働く人に払ったお金。費用。",""],"支払家賃":["お店の家賃。費用。",""]};
+function gl(w){const g=G[w];if(!g)return;const d=document.createElement('div');d.className='modal on';d.innerHTML=`<div class="in"><div style="font-size:13px;font-weight:800;color:#e8590c">ことばのいみ</div><h3 style="margin:2px 0 6px;color:#1f5f5b;font-size:21px">${w}</h3><p style="margin:0 0 8px">${g[0]}</p>${g[1]?`<p style="background:#fff8e0;border-radius:10px;padding:8px 10px;margin:0">たとえば：${g[1]}</p>`:''}<button class="big" onclick="this.closest('.modal').remove()">わかった</button></div>`;d.onclick=e=>{if(e.target===d)d.remove()};document.body.append(d)}
+const gw=list=>`<div class="gw">わからないことばをタップ：${list.map(w=>`<button class="gch" onclick="gl('${w}')">${w}</button>`).join('')}</div>`;
+document.addEventListener('click',e=>{const n=e.target.closest('.tacc .nm');if(n){gl(n.textContent.trim())}});
+// ===== てんびん =====
+let lastAng=0;
+function scaleHTML(L,R2){const a=L>R2?-6:L<R2?6:0;const id='beam'+Math.random().toString(36).slice(2,7);
+ setTimeout(()=>{const b=document.getElementById(id);if(b)b.style.transform=`rotate(${a}deg)`;lastAng=a},60);
+ return`<div class="sc"><div class="beam" id="${id}" style="transform:rotate(${lastAng}deg)"><div class="pan"><small>左の皿：持っている物（資産）</small><b>${fmt(L)}</b></div><div class="pan"><small>右の皿：借りた分＋もとで</small><b>${fmt(R2)}</b></div></div><div class="ful"></div><p class="scm ${L===R2?'ok':''}">${L===R2?'つりあっている（もうけも損もない）':L>R2?`左が ${fmt(L-R2)} 重い ＝ もうけの分、持っている物が増えた`:`右が ${fmt(R2-L)} 重い ＝ 損の分、持っている物が減った`}</p></div>`}
+// ===== 決算整理の型（数字が変わる練習） =====
+const ri=(a,b,s=1)=>a+Math.floor(Math.random()*((b-a)/s+1))*s;
+const KATA={
+ shiikuri:{n:'しいくり・くりしい（期首の商品あり）',gen(){const a=ri(100,600,10)*1000,b=ri(2000,5000,10)*1000;let c=ri(100,600,10)*1000;while(c===a)c=ri(100,600,10)*1000;return{a,b,c,qs:[
+   {q:`期首の商品（繰越商品）が ${fmt(a)}円 ある。今年、この商品は売り場に並んだ。決算で ${fmt(a)} はどこへ動かす？`,ch:['仕入に足す（今年売った商品に入れる）','売上に足す','そのまま繰越商品に残す'],sw:`仕入 ${fmt(a)} ／ 繰越商品 ${fmt(a)}（しいくり）`,ex:'去年の残り（期首商品）は、今年売った商品のなかま。だから仕入に足す。',hint:'期首の商品は、今年の売り場に並んで、売れていった。'},
+   {q:`年末に数えたら、${fmt(c)}円分の商品が売れずに残っていた（期末商品）。この ${fmt(c)} は？`,ch:['仕入から引いて、繰越商品へ','仕入に足す','売上から引く'],sw:`繰越商品 ${fmt(c)} ／ 仕入 ${fmt(c)}（くりしい）`,ex:'売れ残りはまだ売れていない。仕入から引いて、来年へ持ちこす。',hint:'残った商品を「売った商品」の仕入に入れたままでいい？'},
+   {q:`今年の仕入は ${fmt(b)}円。売上原価（本当に売れた商品の原価）はいくら？`,ch:[fmt(a+b-c),fmt(b-c),fmt(a+b+c),fmt(b+c-a)],sw:'',ex:`期首 ${fmt(a)} ＋ 仕入 ${fmt(b)} − 期末 ${fmt(c)} ＝ ${fmt(a+b-c)}。決算整理のあとの仕入勘定の残高が、この売上原価。`,hint:'期首の商品を足して、期末の商品を引く。'}]}},
+  words:['繰越商品','仕入','売上原価','しいくり・くりしい']},
+ sagaku:{n:'貸倒引当金（差額補充法）',gen(){const u=ri(50,200,5)*10000,r=ri(1,3),e0=ri(1,Math.floor(u*r/100/1000)-1)*1000;const need=u*r/100;const add=need-e0;return{qs:[
+   {q:`売掛金 ${fmt(u)}円 の ${r}％ は、もらえないかもしれない。必要な貸倒引当金はいくら？`,ch:[fmt(need),fmt(u*r/10),fmt(u-need)],sw:'',ex:`${fmt(u)} × ${r}％ ＝ ${fmt(need)}。これが年末にあるべき貸倒引当金。`,hint:`${r}％は、0.0${r}をかけること。`},
+   {q:`貸倒引当金は、もう ${fmt(e0)}円 残っている。いくら足す？`,ch:[fmt(add),fmt(need),fmt(need+e0)],sw:`貸倒引当金繰入 ${fmt(add)} ／ 貸倒引当金 ${fmt(add)}`,ex:`必要なのは ${fmt(need)}。もう ${fmt(e0)} あるので、足りない ${fmt(add)} だけ足す（差額補充法）。足した分は今年の費用（貸倒引当金繰入）。`,hint:`箱にもう ${fmt(e0)} 入っている。${fmt(need)} にするには、あといくら？`},
+   {q:`貸借対照表では、売掛金はいくらと表示する？`,ch:[`${fmt(u)}から${fmt(need)}を引いて ${fmt(u-need)}`,`${fmt(u)}（引当金は右側に負債として書く）`,`${fmt(u)}から${fmt(add)}を引いて ${fmt(u-add)}`],sw:'',ex:`貸倒引当金は借金ではない。売掛金から、年末の引当金 ${fmt(need)} を引いて表示する。`,hint:'引くのは、足した額ではなく、年末にある引当金の合計。'}]}},
+  words:['売掛金','貸倒引当金','貸倒引当金繰入','差額補充法']},
+ genka:{get n(){return MODE==='z'?'減価償却（取得原価でわる・直接法）':'減価償却（取得原価でわる・直接法と間接法）'},gen(){const n=ri(4,10),y=ri(1,Math.min(4,n-1));const per=ri(5,15)*10000;const p=per*n;const book=p-per*y;const direct=MODE==='z'?true:Math.random()<.5;return{qs:[
+   {q:`${y+1}年前に ${fmt(p)}円 で買った備品。耐用年数 ${n}年、残存価額 0、定額法。帳簿には今 ${fmt(book)}円 残っている（${direct?'直接法':'間接法'}）。今年の減価償却費は？`,ch:[`${fmt(p)}÷${n}＝${fmt(per)}`,`${fmt(book)}÷${n}＝${fmt(Math.round(book/n))}`,`${fmt(p)}×${n}＝${fmt(p*n)}`],sw:'',ex:`定額法は、買ったときの値段（取得原価）${fmt(p)} を ${n}年でわる。毎年同じ ${fmt(per)}。帳簿の残り ${fmt(book)} でわるのはまちがい。`,hint:'値下がりは、買ったときの値段（取得原価）で考える。'},
+   {q:`${direct?'直接法':'間接法'}では、仕訳の貸方（右）は？`,ch:direct?['備品','備品減価償却累計額','現金']:['備品減価償却累計額','備品','現金'],sw:direct?`減価償却費 ${fmt(per)} ／ 備品 ${fmt(per)}`:`減価償却費 ${fmt(per)} ／ 備品減価償却累計額 ${fmt(per)}`,ex:direct?'直接法は、備品そのものを減らす。':'間接法は、備品は減らさず、累計額を貸方にたしていく。',hint:direct?'直接法は「直接」備品を減らす。':'間接法は、備品を直接は減らさない。'},
+   {q:`決算整理のあと、備品の帳簿上の価値は？`,ch:[fmt(book-per),fmt(book),fmt(p)],sw:'',ex:direct?`直接法：備品 ${fmt(book)} − ${fmt(per)} ＝ ${fmt(book-per)}。`:`間接法：備品 ${fmt(p)} − 累計額 ${fmt(p-book+per)} ＝ ${fmt(book-per)}。`,hint:'今年の値下がり分だけ、さらに減る。'}]}},
+  get words(){return MODE==='z'?['備品','減価償却費','取得原価','直接法']:['備品','減価償却費','取得原価','直接法','間接法','備品減価償却累計額']}},
+ furikae:{n:'損益勘定への振替 → 資本金へ',gen(){const rv=ri(300,900,10)*10000,ex=rv-ri(10,60,1)*10000;const cap=ri(100,300,10)*10000;return{qs:[
+   {q:`決算整理がおわった。今年だけの勘定（収益と費用）を「損益」に集める。損益の貸方（右）に集まるのは？`,ch:['収益（売上など）','費用（仕入・給料など）','資本金'],sw:`売上など ${fmt(rv)} ／ 損益 ${fmt(rv)}`,ex:'収益はもともと貸方（右）に残高がある。だから損益の右へ。費用は左へ。',hint:'収益の勘定は、もともと右側に残高がある。'},
+   {q:`損益の右は ${fmt(rv)}、左は ${fmt(ex)}。この差 ${fmt(rv-ex)} は？`,ch:['当期純利益（もうけ）','当期純損失','計算まちがい'],sw:'',ex:'右（収益）が多い＝もうけが出た。',hint:'収益と費用、どちらが多い？'},
+   {q:`もうけ ${fmt(rv-ex)} は店主のもの。どの勘定へ振りかえる？`,ch:['資本金','現金','売上'],sw:`損益 ${fmt(rv-ex)} ／ 資本金 ${fmt(rv-ex)}`,ex:`もうけは店主のもとで＝資本金に足す。資本金は ${fmt(cap)} から ${fmt(cap+rv-ex)} になる。これで、てんびんがつりあう。`,hint:'借金（買掛金など）ではない。店主のもとでは、どの勘定？'}]}},
+  words:['損益','収益','費用','資本金','当期純利益']},
+ bs:{n:'貸借対照表の書き方の決まり',gen(){const u=ri(50,150,5)*10000,h=u*2/100,k=ri(20,80,1)*10000,cap=ri(100,300,10)*10000,pf=ri(10,50,1)*10000;return{qs:[
+   {q:`売掛金 ${fmt(u)}、貸倒引当金 ${fmt(h)}。貸借対照表では？`,ch:[`売掛金から引いて ${fmt(u-h)} と書く`,'貸倒引当金を右側（負債）にそのまま書く','貸倒引当金は書かない'],sw:'',ex:`貸倒引当金は借金ではなく、売掛金の「もらえないかもしれない分」。売掛金 ${fmt(u)} から引いて表示する。`,hint:'貸倒引当金は、借金？ それとも売掛金を減らすもの？'},
+   {q:`繰越商品 ${fmt(k)}円 は、貸借対照表で何と書く？`,ch:['商品','繰越商品','仕入'],sw:'',ex:'貸借対照表では「繰越商品」ではなく「商品」と書く決まり。',hint:'帳簿の名前と、表に書く名前がちがう科目がある。'},
+   {q:`もとの資本金 ${fmt(cap)}、当期純利益 ${fmt(pf)}。貸借対照表の右側は？`,ch:[`資本金 ${fmt(cap)} と 当期純利益 ${fmt(pf)} に分けて書く`,`資本金 ${fmt(cap+pf)} とまとめて書く`,`当期純利益は損益計算書だけに書く`],sw:'',ex:'貸借対照表では、資本金と当期純利益を分けて書く。今年いくらもうけたかが、ひと目で分かるようにするため。',hint:'今年のもうけが見えるように書く決まりがある。'}]}},
+  words:['貸借対照表','貸倒引当金','商品','資本金','当期純利益']}
+};
+let KS={type:null,set:null,qi:0,wrong:false,order:null};
+R.kata=R.kata||{};
+function drawK(){
+ const el=document.getElementById('pk');
+ if(!KS.type){el.innerHTML=`<p style="margin:4px 0">決算整理と決算のよく出る型。<b>数字は毎回変わる</b>ので、何回でも練習できる。</p>`+Object.entries(KATA).map(([k,v])=>{const r=R.kata[k];return`<button class="kbtn" onclick="startK('${k}')"><b>${v.n}</b><small>${r?`${r.n}問中 1回で正解 ${r.ok}問`:'まだ'}</small></button>`}).join('');return}
+ const t=KATA[KS.type],q=KS.set.qs[KS.qi];
+ if(!KS.order||KS.order.q!==KS.qi){KS.order={q:KS.qi,o:q.ch.map((c,j)=>j).sort(()=>Math.random()-.5)}}
+ el.innerHTML=`<div class="lab">${t.n}　${KS.qi+1} / ${KS.set.qs.length}</div><div class="card"><div class="tr">${q.q}</div>${gw(t.words)}<div class="chs one">${KS.order.o.map(j=>`<button onclick="ansK(this,${j})">${q.ch[j]}</button>`).join('')}</div><div id="fk"></div></div><button class="big sec" onclick="KS.type=null;drawK()">型の一覧にもどる</button>`}
+function startK(k){KS={type:k,set:KATA[k].gen(),qi:0,wrong:false,order:null};drawK();scrollTo(0,0)}
+function ansK(btn,j){const t=KATA[KS.type],q=KS.set.qs[KS.qi];
+ if(j===0){document.querySelectorAll('#pk .chs button').forEach(b=>b.disabled=true);btn.classList.add('ok');const r=R.kata[KS.type]=R.kata[KS.type]||{n:0,ok:0};r.n++;if(!KS.wrong)r.ok++;save();
+  const last=KS.qi===KS.set.qs.length-1;
+  document.getElementById('fk').innerHTML=`<div class="fb ok">${KS.wrong?'':'<b style="color:#2e7d32">1回で正解！</b><br>'}${q.ex}${q.sw?`<div class="sw">仕訳　${q.sw}</div>`:''}</div><button class="big" onclick="${last?`startK('${KS.type}')`:'KS.qi++;KS.wrong=false;drawK()'}">${last?'もう1セット（数字が変わる）▶':'次へ ▶'}</button>`}
+ else{btn.classList.add('ng');btn.disabled=true;KS.wrong=true;document.getElementById('fk').innerHTML=`<div class="fb ng">💡 ${q.hint}</div>`}}
+
+
+// ===== 検定の切りかえ =====
+let MODE='z';try{MODE=localStorage.getItem('boki_sonogo_mode')||''}catch(e){}
+function applyMode(){ADJ=MODE==='n'?ADJ_N:ADJ_Z;CLS=MODE==='n'?CLS_ALL:CLS_ALL.filter(x=>!Z_OUT.includes(x[0]));C.deck=[];C.q=null;
+ W={phase:'adj',ai:0,aAns:false,ri:0,put:{},wrong:false,profitDone:false};KS.type=null;
+ document.getElementById('modeName').textContent=MODE==='n'?'日商簿記3級':'全商簿記3級';try{localStorage.setItem('boki_sonogo_mode',MODE)}catch(e){}}
+function pickMode(m){MODE=m;applyMode();document.getElementById('modeBox').classList.remove('on');tab(document.querySelector('.tabs button.on')?[...document.querySelectorAll('.tabs button')].findIndex(b=>b.classList.contains('on')):0)}
+function openMode(){document.getElementById('modeBox').classList.add('on')}
+
+if(!MODE){MODE='z';applyMode();openMode()}else applyMode();
+draw0();
+</script></body></html>

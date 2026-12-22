@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>等積変形 体感アプリ</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:#f6f3ec;color:#222}
+header{background:#2d4e7e;color:#fff;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+header h1{font-size:19px;margin:0}
+header .sub{font-size:12px;opacity:.85}
+.help{background:#fff;color:#2d4e7e;border:none;border-radius:50%;width:34px;height:34px;font-size:20px;font-weight:700}
+.tabs{display:flex;gap:6px;padding:8px 10px 0;background:#f6f3ec;position:sticky;top:58px;z-index:4}
+.tabs button{flex:1;border:none;border-radius:10px 10px 0 0;padding:10px 4px;font-size:15px;background:#dde4ee;color:#2d4e7e;font-weight:700}
+.tabs button.on{background:#fff}
+.page{display:none;background:#fff;margin:0 10px 16px;border-radius:0 0 14px 14px;padding:10px}
+.page.on{display:block}
+svg{width:100%;height:auto;display:block;touch-action:pan-y;background:#fffdf8;border-radius:10px;border:1px solid #e3dccb}
+.info{display:flex;gap:8px;margin:10px 0}
+.info div{flex:1;background:#eef3fa;border-radius:10px;padding:8px 4px;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.info b{display:block;font-size:22px;color:#2d4e7e}
+.info small{font-size:12px;color:#555;white-space:nowrap}
+.info i{font-style:normal;font-size:11px;color:#777;white-space:nowrap}
+.msg{min-height:44px;background:#fff8e0;border-left:5px solid #e6a700;border-radius:8px;padding:8px 10px;font-size:15px;line-height:1.5;margin-bottom:10px}
+.msg.bad{background:#fff0f0;border-color:#c62828}
+.row{margin:10px 0}
+.row .lab{font-size:13px;color:#555;margin-bottom:4px}
+.seg{display:flex;gap:6px}
+.seg button{flex:1;border:2px solid #2d4e7e;background:#fff;color:#2d4e7e;border-radius:10px;padding:9px 2px;font-size:14px;font-weight:700}
+.seg button.on{background:#2d4e7e;color:#fff}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns button{flex:1;min-width:120px;border:none;border-radius:12px;padding:12px 6px;font-size:15px;font-weight:700;background:#e66a00;color:#fff}
+.btns button.g{background:#7a8699}
+h2{font-size:18px;color:#2d4e7e;margin:8px 0}
+p,li{font-size:15.5px;line-height:1.75}
+.box{background:#eef3fa;border-radius:12px;padding:10px 12px;margin:10px 0;line-height:1.7;font-size:15.5px}
+.q{background:#fff8e0;border:2px solid #e6a700;border-radius:12px;padding:10px 12px;margin:10px 0;line-height:1.8;font-size:15.5px}
+.step{background:#f4f6fa;border-radius:12px;padding:10px 12px;margin:10px 0;line-height:1.9;font-size:15.5px}
+.fr2{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.8em;line-height:1.1;margin:0 2px}.fr2>span:first-child{border-bottom:1.5px solid currentColor}
+#fsv,#fsv2{margin:6px 0}
+.box.g{background:#eef8ee}
+textarea{width:100%;min-height:110px;font-size:16px;border:2px solid #c9d3e3;border-radius:10px;padding:8px}
+details{background:#f4f4f4;border-radius:10px;padding:8px 10px;margin-top:8px}
+summary{font-weight:700;color:#2d4e7e}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;padding:20px}
+.modal.on{display:flex;align-items:center}
+.modal .in{background:#fff;border-radius:14px;padding:14px 16px;max-height:85vh;overflow:auto;width:100%}
+.modal .in button{width:100%;margin-top:10px;border:none;background:#2d4e7e;color:#fff;border-radius:10px;padding:12px;font-size:16px}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>等積変形 体感アプリ</h1><div class="sub">三角形は「線分の積み重ね」</div></div>
+ <button class="help" onclick="openHelp()">？</button>
+</header>
+<div class="tabs">
+ <button class="on" onclick="tab(0)">① 動かす</button>
+ <button onclick="tab(1)">② しくみ</button>
+ <button onclick="tab(2)">③ 説明する</button>
+</div>
+
+<!-- ① -->
+<div class="page on" id="p0">
+ <svg id="sv" viewBox="0 0 360 290"></svg>
+ <div class="info">
+  <div><small>棒1本の厚み</small><b id="sumv">-</b><i>（高さ÷本数）</i></div>
+  <div><small>三角形の面積</small><b id="areav">-</b><i>（底辺×高さ÷2）</i></div>
+ </div>
+ <div class="msg" id="msg">頂点 <b>A</b>（オレンジの丸）を、指で左右に動かしてみよう。</div>
+ <div class="row"><div class="lab">三角形を何本の線分でつくる？</div>
+  <div class="seg" id="segN">
+   <button data-n="5">5本</button><button data-n="10" class="on">10本</button><button data-n="20">20本</button><button data-n="80">80本</button>
+  </div></div>
+ <div class="row"><div class="lab">頂点Aの動かし方</div>
+  <div class="seg" id="segM">
+   <button data-m="line" class="on">平行線の上だけ</button><button data-m="free">自由に</button>
+  </div></div>
+ <div class="row"><div class="lab">表示</div>
+  <div class="seg" id="segG">
+   <button data-g="1" class="on">もとの三角形も見る</button><button data-g="0">見ない</button>
+  </div></div>
+ <div class="btns">
+  <button onclick="autoPlay()" id="playB">▶ 自動で動かす</button>
+  <button class="g" onclick="resetA()">もとにもどす</button>
+ </div>
+ <p style="font-size:13px;color:#666">線分をタップすると、その1本だけ色がつきます。動かしても長さが変わらないことを確かめよう。</p>
+</div>
+
+<!-- ② -->
+<div class="page" id="p1">
+ <h2>三角形は「線分の積み重ね」</h2>
+ <p>三角形を、底辺BCに平行な線分（細い棒）が、たくさん積み重なったものと考えます。</p>
+ <div class="box"><b>ポイント1</b><br>頂点Aを、BCに平行な線（点線）の上で動かすと、どの線分も<b>横にずれるだけ</b>。<br>長さも、厚みも、高さの位置も変わりません。</div>
+ <div class="box"><b>ポイント2</b><br>どの線分も変わらないので、それを積み重ねた量である<b>面積も変わらない</b>。</div>
+ <div class="box"><b>ポイント3</b><br>平行線からはずれて動かすと、三角形の<b>高さが変わります</b>。線分の長さは同じでも、線分どうしの間かく（棒の厚み）が変わるので、積み重ねた量＝面積が変わります。（「自由に」で試そう）</div>
+ <div class="box g"><b>まとめ（等積変形）</b><br>底辺BCが同じで、頂点がBCに平行な直線の上にあれば、三角形の面積は等しい。<br>△ABC ＝ △A'BC（AA' // BC のとき）</div>
+ <h2>関数の問題では…（典型問題）</h2>
+ <div class="q"><b>例題1</b>　放物線 <i>y</i>＝<span class="fr2"><span>1</span><span>2</span></span><i>x</i><sup>2</sup> 上に、点A(−2, 2)、点B(4, 8) がある。<br>放物線上のAとBの間に点Pをとり、<b>△PAB＝△OAB</b> にしたい。点Pの座標は？</div>
+ <svg id="fsv" viewBox="0 0 360 370"></svg>
+ <div class="info">
+  <div><small>棒1本の厚み</small><b id="fth">-</b><i>（高さ÷本数）</i></div>
+  <div><small>△PABの面積</small><b id="far">-</b><i>（△OABは12）</i></div>
+ </div>
+ <div class="msg" id="fmsg">オレンジの点Pを、点線の上で動かしてみよう。</div>
+ <div class="row"><div class="lab">△PABを何本の線分でつくる？（ABに平行な線分）</div>
+  <div class="seg" id="segF"><button data-n="5">5本</button><button data-n="10" class="on">10本</button><button data-n="20">20本</button><button data-n="0">線分なし</button></div></div>
+ <div class="step"><b>考え方</b><br>
+ ① 底辺を <b>AB</b> と決める。<br>
+ ② 頂点Oを通り、ABに<b>平行な直線</b>を引く（点線）。<br>
+ 　ABの傾きは (8−2)÷(4−(−2))＝<b>1</b> → 点線は <b><i>y</i>＝<i>x</i></b><br>
+ ③ 点線の上なら、どこにPがあっても △PAB＝△OAB（高さが同じ）。<br>
+ ④ 点線と放物線の交点を求める：<span class="fr2"><span>1</span><span>2</span></span><i>x</i><sup>2</sup>＝<i>x</i> → <i>x</i>＝0, 2<br>
+ 　<i>x</i>＝0 はO自身なので、<b>P(2, 2)</b></div>
+
+ <h2>もう1本ある！（例題2）</h2>
+ <div class="q"><b>例題2</b>　例題1と同じA、B、Oで、<b>y軸上</b>に点Q（Oとは別の点）をとり、<b>△QAB＝△OAB</b> にしたい。点Qの座標は？</div>
+ <svg id="fsv2" viewBox="0 0 360 370"></svg>
+ <div class="msg" id="fmsg2">オレンジの点Qを、上の点線（<i>y</i>＝<i>x</i>＋8）の上で動かしてみよう。</div>
+ <div class="step"><b>考え方</b><br>
+ ① 直線ABとy軸の交点は C(0, 4)。<br>
+ ② OはCから<b>下へ4</b>（図の赤い線）。高さ（ABからのはなれ方）を同じにするには、ABをはさんで<b>反対側</b>、Cから<b>上へ4</b>の点でもよい。<br>
+ ③ だから <b>Q(0, 8)</b>。Qを通る点線（<i>y</i>＝<i>x</i>＋8）も、ABに平行です。</div>
+ <div class="box g"><b>まとめ</b><br>ABに平行な線は、<b>ABの両側に1本ずつ</b>引ける。<br>答えを出すときは、問題の条件（「AとBの間」「y軸上」など）に合う方を選ぼう。</div>
+</div>
+
+<!-- ③ -->
+<div class="page" id="p2">
+ <h2>自分の言葉で説明してみよう</h2>
+ <p>「頂点Aを、BCに平行な直線の上で動かしても、三角形の面積が変わらないのはなぜ？」<br>友だちに説明するつもりで書いてみよう。</p>
+ <div class="box">使いたい言葉：<b>線分</b>・<b>平行</b>・<b>長さ</b>・<b>厚み</b>・<b>ずれる</b>・<b>合計</b></div>
+ <textarea id="mine" placeholder="ここに書く（この端末に保存されます）"></textarea>
+ <details><summary>説明の例を見る（書いてから見よう）</summary>
+  <p>三角形は、底辺に平行な線分が積み重なってできていると考えられる。頂点を底辺に平行な直線の上で動かすと、それぞれの線分は横にずれるだけで、長さは変わらない。線分を細い棒と考えると、面積は「棒の長さ×厚み」を全部たしたもの。長さも厚み（高さ÷本数）も変わらないので、面積も変わらない。</p>
+ </details>
+ <details><summary>チェック（自分の説明に入っている？）</summary>
+  <p>□ 三角形を線分の集まりと考えた<br>□ 動かしても線分の長さも厚みも変わらないと言えた<br>□ だから「長さ×厚み」の合計＝面積も変わらない、とつなげた</p>
+ </details>
+</div>
+
+<div class="modal" id="help"><div class="in">
+ <h2>使い方</h2>
+ <p><b>① 動かす</b>：オレンジの丸（頂点A）を指で動かします。<br>
+ ・「何本の線分」で、三角形をつくる線分の数を変えられます。80本にすると、ほぼ本物の三角形になります。<br>
+ ・「平行線の上だけ」では、Aは点線の上だけを動きます。面積は変わりません。<br>
+ ・「自由に」では、Aを上下にも動かせます。線分の長さは同じなのに、棒の厚みが変わって面積が変わることを確かめよう。<br>
+ ・線分をタップすると、その1本に色がつきます。<br>
+ ・「自動で動かす」で、Aが左右に動き続けます。</p>
+ <p><b>② しくみ</b>：なぜ面積が変わらないかのまとめと、関数の問題での使い方です。</p>
+ <p><b>③ 説明する</b>：理由を自分の言葉で書きます。書いた文はこの端末に残ります。</p>
+ <p style="font-size:13px;color:#666">マス目1つを1として、長さと面積を表示しています。</p>
+ <button onclick="closeHelp()">とじる</button>
+</div></div>
+
+<script>
+const S=20, Bx=40, Cx=320, By=250, LINEY=90;      // 1マス=20px, 底辺14マス, 高さ8マス
+const NS='http://www.w3.org/2000/svg';
+const sv=document.getElementById('sv');
+let A={x:110,y:LINEY}, A0={x:110,y:LINEY}, N=10, mode='line', ghost=true, sel=-1, playing=null;
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||sv).appendChild(e);return e}
+function fmt(v){return Math.abs(v-Math.round(v))<0.05?String(Math.round(v)):v.toFixed(1)}
+function draw(){
+ sv.innerHTML='';
+ // grid
+ for(let x=0;x<=360;x+=S)el('line',{x1:x,y1:0,x2:x,y2:290,stroke:'#efe8d6','stroke-width':1});
+ for(let y=10;y<=290;y+=S)el('line',{x1:0,y1:y,x2:360,y2:y,stroke:'#efe8d6','stroke-width':1});
+ // parallel line
+ el('line',{x1:0,y1:LINEY,x2:360,y2:LINEY,stroke:'#2d4e7e','stroke-width':2,'stroke-dasharray':'7 6',opacity:mode==='line'?0.8:0.3});
+ const h=By-A.y, w=Cx-Bx;
+ // ghost triangle
+ if(ghost&&(Math.abs(A.x-A0.x)>1||Math.abs(A.y-A0.y)>1))
+  el('polygon',{points:`${A0.x},${A0.y} ${Bx},${By} ${Cx},${By}`,fill:'none',stroke:'#999','stroke-width':2,'stroke-dasharray':'4 4'});
+ // strips
+ let sum=0;
+ for(let i=0;i<N;i++){
+  const t=(i+.5)/N, y0=A.y+h*i/N, bh=h/N, len=w*t, x0=A.x+t*(Bx-A.x);
+  sum+=len*bh;
+  const hue=200+ (i/N)*140;
+  const r=el('rect',{x:x0,y:y0+(N<=20?0.6:0),width:len,height:Math.max(bh-(N<=20?1.2:0),0.5),
+   fill:sel===i?'#e66a00':`hsl(${hue},60%,${N>40?62:68}%)`,stroke:N<=20?'#fff':'none','stroke-width':0.8,rx:N<=10?2:0});
+  r.style.cursor='pointer';
+  r.addEventListener('pointerdown',ev=>{ev.stopPropagation();sel=(sel===i?-1:i);draw();showSel()});
+  if(ghost&&sel===i&&N<=20){ // original position of selected strip
+   const h0=By-A0.y, y00=A0.y+h0*i/N, x00=A0.x+t*(Bx-A0.x);
+   if(Math.abs(h0-h)<1) el('rect',{x:x00,y:y00,width:w*t,height:h0/N,fill:'none',stroke:'#e66a00','stroke-width':1.5,'stroke-dasharray':'3 3'});
+  }
+ }
+ // triangle outline
+ el('polygon',{points:`${A.x},${A.y} ${Bx},${By} ${Cx},${By}`,fill:'none',stroke:'#2d4e7e','stroke-width':2.5});
+ // labels
+ const lab=(x,y,s,c)=>{const t=el('text',{x,y,'font-size':17,'font-weight':700,fill:c||'#2d4e7e','text-anchor':'middle'});t.textContent=s};
+ lab(Bx-12,By+18,'B');lab(Cx+12,By+18,'C');
+ const tA=A.y<40?A.y+34:A.y-16; lab(A.x,tA,'A','#e66a00');
+ // handle
+ el('circle',{cx:A.x,cy:A.y,r:22,fill:'#e66a00',opacity:.18});
+ el('circle',{cx:A.x,cy:A.y,r:10,fill:'#e66a00',stroke:'#fff','stroke-width':3});
+ // values (in cells)
+ const area=w*h/2/(S*S), sumCells=sum/(S*S);
+ document.getElementById('areav').textContent=fmt(area);
+ document.getElementById('sumv').textContent=(h/S/N).toFixed(2)+'マス';
+ const m=document.getElementById('msg');
+ if(Math.abs(h-(By-LINEY))<0.5){
+  m.className='msg';
+  m.innerHTML=(Math.abs(A.x-A0.x)>3)?'線分は<b>横にずれただけ</b>。長さも厚みも1本も変わっていないので、積み重ねた量（面積）も <b>'+fmt(area)+'</b> のまま！':'頂点 <b>A</b>（オレンジの丸）を、指で左右に動かしてみよう。';
+ }else{
+  m.className='msg bad';
+  m.innerHTML='平行線からはずれた！線分の長さは同じでも、高さが <b>'+fmt(h/S)+'マス</b> になって<b>棒の厚み</b>が変わった → 面積も <b>'+fmt(area)+'</b> に変わった。';
+ }
+ if(sel>=N)sel=-1;
+ showSel();
+}
+function showSel(){
+ if(sel<0)return;
+ const h=By-A.y,t=(sel+.5)/N,len=(Cx-Bx)*t/S;
+ const m=document.getElementById('msg');
+ if(m.className==='msg') m.innerHTML='オレンジの線分の長さ：<b>'+fmt(len)+'マス</b>。Aを平行線の上で動かしても、この長さは変わらない（点線がもとの位置）。';
+}
+// drag
+let drag=false;
+function pt(ev){const r=sv.getBoundingClientRect();return{x:(ev.clientX-r.left)*360/r.width,y:(ev.clientY-r.top)*290/r.height}}
+sv.addEventListener('pointerdown',ev=>{const p=pt(ev);if(Math.hypot(p.x-A.x,p.y-A.y)<40){drag=true;stop();sv.setPointerCapture(ev.pointerId);move(p)}});
+sv.addEventListener('pointermove',ev=>{if(drag)move(pt(ev))});
+sv.addEventListener('pointerup',()=>drag=false);
+sv.addEventListener('pointercancel',()=>drag=false);
+function move(p){A.x=Math.min(345,Math.max(15,p.x));A.y=mode==='line'?LINEY:Math.min(225,Math.max(25,p.y));draw()}
+
+// 指が「動かす点」の上にあるときだけ画面のスクロールを止める（それ以外はふつうにスクロールできる）
+function scrollGuard(svg,vbW,vbH,isNear,isDragging){
+ svg.addEventListener('touchstart',e=>{const r=svg.getBoundingClientRect(),t=e.touches[0];
+  const p={x:(t.clientX-r.left)*vbW/r.width,y:(t.clientY-r.top)*vbH/r.height};
+  if(isNear(p)) e.preventDefault();},{passive:false});
+ svg.addEventListener('touchmove',e=>{if(isDragging()) e.preventDefault();},{passive:false});
+}
+scrollGuard(sv,360,290,p=>Math.hypot(p.x-A.x,p.y-A.y)<40,()=>drag);
+function resetA(){stop();A={...A0};sel=-1;draw()}
+function stop(){if(playing){cancelAnimationFrame(playing);playing=null;document.getElementById('playB').textContent='▶ 自動で動かす'}}
+function autoPlay(){
+ if(playing){stop();return}
+ if(mode!=='line'){A.y=LINEY}
+ document.getElementById('playB').textContent='■ とめる';
+ const t0=performance.now();
+ const f=now=>{A.x=180+150*Math.sin((now-t0)/1400-0.5);A.y=LINEY;draw();playing=requestAnimationFrame(f)};
+ playing=requestAnimationFrame(f);
+}
+function segs(id,key,fn){document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.remove('on'));b.classList.add('on');fn(b.dataset[key]);draw()})}
+segs('segN','n',v=>{N=+v;sel=-1});
+segs('segM','m',v=>{mode=v;if(v==='line')A.y=LINEY});
+segs('segG','g',v=>{ghost=v==='1'});
+function tab(i){document.querySelectorAll('.tabs button').forEach((b,j)=>b.classList.toggle('on',i===j));document.querySelectorAll('.page').forEach((p,j)=>p.classList.toggle('on',i===j));window.scrollTo(0,0)}
+function openHelp(){document.getElementById('help').classList.add('on')}
+function closeHelp(){document.getElementById('help').classList.remove('on')}
+const ta=document.getElementById('mine');
+try{ta.value=localStorage.getItem('touseki_mine')||''}catch(e){}
+ta.addEventListener('input',()=>{try{localStorage.setItem('touseki_mine',ta.value)}catch(e){}});
+draw();
+
+// ===== 関数の図 =====
+const FS=34,FOX=120,FOY=330;
+const X=x=>FOX+x*FS, Y=y=>FOY-y*FS;
+function base(svg){
+ svg.innerHTML='';
+ const e=(t,a)=>el(t,a,svg);
+ for(let x=-3;x<=7;x++)e('line',{x1:X(x),y1:0,x2:X(x),y2:370,stroke:'#f1ebdc'});
+ for(let y=-1;y<=10;y++)e('line',{x1:0,y1:Y(y),x2:360,y2:Y(y),stroke:'#f1ebdc'});
+ e('line',{x1:0,y1:Y(0),x2:360,y2:Y(0),stroke:'#555','stroke-width':1.5});
+ e('line',{x1:X(0),y1:370,x2:X(0),y2:0,stroke:'#555','stroke-width':1.5});
+ let d='';for(let x=-3.4;x<=4.5;x+=0.1)d+=(d?'L':'M')+X(x).toFixed(1)+','+Y(x*x/2).toFixed(1);
+ e('path',{d,fill:'none',stroke:'#2d4e7e','stroke-width':2.5});
+ e('line',{x1:X(-3.2),y1:Y(0.8),x2:X(5.6),y2:Y(9.6),stroke:'#2e7d32','stroke-width':2});
+ const t=(x,y,s,c,dx,dy)=>{const k=e('text',{x:X(x)+(dx||0),y:Y(y)+(dy||0),'font-size':15,'font-weight':700,fill:c||'#222','text-anchor':'middle'});k.textContent=s};
+ t(0,0,'O','#222',-10,16);t(6.6,0,'x','#555',0,-6);t(0,9.4,'y','#555',12,0);
+ t(4.6,4.5*4.5/2,'y=½x²','#2d4e7e',-8,30);
+ return {e,t};
+}
+const PA={x:-2,y:2},PB={x:4,y:8};
+function tri(e,p,col){e('polygon',{points:`${X(PA.x)},${Y(PA.y)} ${X(PB.x)},${Y(PB.y)} ${X(p.x)},${Y(p.y)}`,fill:col,'fill-opacity':.28,stroke:col,'stroke-width':1.5})}
+let FP=0.8, FN=10, fdrag=false, FQ=-1.2, qdrag=false;
+function strips(e,P,N){
+ // ABに平行な線分（棒）を、PからABまで N本 積み重ねる
+ const a={x:X(PA.x),y:Y(PA.y)}, b={x:X(PB.x),y:Y(PB.y)}, p={x:X(P.x),y:Y(P.y)};
+ let ux=b.x-a.x, uy=b.y-a.y; const L=Math.hypot(ux,uy); let nx=-uy/L, ny=ux/L;
+ let h=(p.x-a.x)*nx+(p.y-a.y)*ny; if(h<0){nx=-nx;ny=-ny;h=-h}
+ const th=h/N;
+ for(let i=0;i<N;i++){
+  const tm=(i+.5)/N;
+  const lx=p.x+tm*(a.x-p.x), ly=p.y+tm*(a.y-p.y), rx=p.x+tm*(b.x-p.x), ry=p.y+tm*(b.y-p.y);
+  const ox=nx*th/2*0.86, oy=ny*th/2*0.86;
+  e('polygon',{points:`${lx+ox},${ly+oy} ${rx+ox},${ry+oy} ${rx-ox},${ry-oy} ${lx-ox},${ly-oy}`,fill:`hsl(${200+i/N*140},60%,66%)`,opacity:.9});
+ }
+ return h/FS; // 高さ（目盛り）
+}
+function drawF(){
+ const svg=document.getElementById('fsv'); const {e,t}=base(svg);
+ e('line',{x1:X(-1),y1:Y(-1),x2:X(5.5),y2:Y(5.5),stroke:'#e66a00','stroke-width':2,'stroke-dasharray':'6 5'});
+ // もとの△OAB（点線）
+ e('polygon',{points:`${X(PA.x)},${Y(PA.y)} ${X(PB.x)},${Y(PB.y)} ${X(0)},${Y(0)}`,fill:'none',stroke:'#2d4e7e','stroke-width':1.8,'stroke-dasharray':'4 4'});
+ const P={x:FP,y:FP};
+ let h=4/Math.SQRT2;
+ if(FN>0) h=strips(e,P,FN); else tri(e,P,'#e66a00');
+ e('polygon',{points:`${X(PA.x)},${Y(PA.y)} ${X(PB.x)},${Y(PB.y)} ${X(FP)},${Y(FP)}`,fill:'none',stroke:'#e66a00','stroke-width':2.2});
+ [[PA,'A',-14,-6],[PB,'B',14,-4]].forEach(([p,s,dx,dy])=>{e('circle',{cx:X(p.x),cy:Y(p.y),r:5,fill:'#222'});t(p.x,p.y,s,'#222',dx,dy)});
+ e('circle',{cx:X(2),cy:Y(2),r:9,fill:'none',stroke:'#c62828','stroke-width':2.5});
+ e('circle',{cx:X(FP),cy:Y(FP),r:20,fill:'#e66a00',opacity:.2});
+ e('circle',{cx:X(FP),cy:Y(FP),r:8,fill:'#e66a00',stroke:'#fff','stroke-width':2.5});
+ t(FP,FP,'P','#e66a00',18,16);
+ t(5.2,5.5,'y=x','#e66a00',-6,0);t(-2.6,1.4,'AB','#2e7d32',0,0);
+ document.getElementById('fth').textContent=FN>0?(h/FN).toFixed(2):'－';
+ const area=Math.abs((PB.x-PA.x)*(FP-PA.y)-(FP-PA.x)*(PB.y-PA.y))/2;
+ document.getElementById('far').textContent=area.toFixed(0);
+ const m=document.getElementById('fmsg');
+ m.innerHTML=Math.abs(FP-2)<0.01?'<b>P(2, 2)</b>：点線と放物線が交わった！ ここが答え。':(FN>0?'線分（棒）は<b>ABに沿ってずれるだけ</b>。長さも厚みも変わらないので、面積は <b>12</b> のまま。赤い丸まで動かそう。':'Pを動かしても、△PABの面積は <b>12</b> のまま。赤い丸まで動かそう。');
+}
+const fsv=document.getElementById('fsv');
+function fpt(svg,ev){const r=svg.getBoundingClientRect();return{x:(ev.clientX-r.left)*360/r.width,y:(ev.clientY-r.top)*370/r.height}}
+fsv.addEventListener('pointerdown',ev=>{const p=fpt(fsv,ev);if(Math.hypot(p.x-X(FP),p.y-Y(FP))<44){fdrag=true;fsv.setPointerCapture(ev.pointerId)}});
+fsv.addEventListener('pointermove',ev=>{if(!fdrag)return;const p=fpt(fsv,ev);let x=((p.x-FOX)+(FOY-p.y))/2/FS;x=Math.max(-0.8,Math.min(5,x));if(Math.abs(x-2)<0.15)x=2;FP=x;drawF()});
+fsv.addEventListener('pointerup',()=>fdrag=false);fsv.addEventListener('pointercancel',()=>fdrag=false);
+document.querySelectorAll('#segF button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#segF button').forEach(x=>x.classList.remove('on'));b.classList.add('on');FN=+b.dataset.n;drawF()});
+function drawF2(){
+ const {e,t}=base(document.getElementById('fsv2'));
+ e('line',{x1:X(-3.2),y1:Y(4.8),x2:X(1.5),y2:Y(9.5),stroke:'#e66a00','stroke-width':2,'stroke-dasharray':'6 5'});
+ e('line',{x1:X(-1),y1:Y(-1),x2:X(5.5),y2:Y(5.5),stroke:'#2d4e7e','stroke-width':1.5,'stroke-dasharray':'3 4'});
+ tri(e,{x:0,y:0},'#2d4e7e'); const Q={x:FQ,y:FQ+8}; tri(e,Q,'#e66a00');
+ [[PA,'A',-14,-6],[PB,'B',14,-4]].forEach(([p,s,dx,dy])=>{e('circle',{cx:X(p.x),cy:Y(p.y),r:5,fill:'#222'});t(p.x,p.y,s,'#222',dx,dy)});
+ e('circle',{cx:X(0),cy:Y(4),r:5,fill:'#2e7d32'});t(0,4,'C(0,4)','#2e7d32',34,4);
+ [[0,4],[4,8]].forEach(([a,b])=>{e('line',{x1:X(0)-14,y1:Y(a)-3,x2:X(0)-14,y2:Y(b)+3,stroke:'#c62828','stroke-width':3});t(0,(a+b)/2,'4','#c62828',-28,6)});
+ [0,4,8].forEach(v=>e('line',{x1:X(0)-20,y1:Y(v),x2:X(0)-8,y2:Y(v),stroke:'#c62828','stroke-width':2.5}));
+ e('circle',{cx:X(0),cy:Y(8),r:9,fill:'none',stroke:'#c62828','stroke-width':2.5});
+ e('circle',{cx:X(FQ),cy:Y(FQ+8),r:20,fill:'#e66a00',opacity:.2});
+ e('circle',{cx:X(FQ),cy:Y(FQ+8),r:8,fill:'#e66a00',stroke:'#fff','stroke-width':2.5});
+ t(FQ,FQ+8,'Q','#e66a00',-16,-12);
+ t(-2.2,5.8,'y=x+8','#e66a00',-14,-10);
+ const area=Math.abs((PB.x-PA.x)*(Q.y-PA.y)-(Q.x-PA.x)*(PB.y-PA.y))/2;
+ document.getElementById('fmsg2').innerHTML=Math.abs(FQ)<0.01?'<b>Q(0, 8)</b>：y軸と交わった！ ここが答え。△QAB＝<b>12</b>':'△QABの面積＝<b>'+area.toFixed(0)+'</b>（△OABと同じ）。反対側の点線の上でも、面積は変わらない。y軸の赤い丸まで動かそう。';
+}
+const fsv2=document.getElementById('fsv2');
+fsv2.addEventListener('pointerdown',ev=>{const p=fpt(fsv2,ev);if(Math.hypot(p.x-X(FQ),p.y-Y(FQ+8))<44){qdrag=true;fsv2.setPointerCapture(ev.pointerId)}});
+fsv2.addEventListener('pointermove',ev=>{if(!qdrag)return;const p=fpt(fsv2,ev);let x=((p.x-FOX)+(FOY-p.y)-8*FS)/2/FS;x=Math.max(-3,Math.min(1.4,x));if(Math.abs(x)<0.15)x=0;FQ=x;drawF2()});
+fsv2.addEventListener('pointerup',()=>qdrag=false);fsv2.addEventListener('pointercancel',()=>qdrag=false);
+scrollGuard(fsv,360,370,p=>Math.hypot(p.x-X(FP),p.y-Y(FP))<44,()=>fdrag);
+scrollGuard(fsv2,360,370,p=>Math.hypot(p.x-X(FQ),p.y-Y(FQ+8))<44,()=>qdrag);
+drawF();drawF2();
+</script>
+</body>
+</html>

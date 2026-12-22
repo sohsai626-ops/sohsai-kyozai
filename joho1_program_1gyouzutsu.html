@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>指で分かる情報Ⅰ プログラムを1行ずつ動かそう</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:#eef2f7;color:#1d2b44}
+header{background:#1f3a68;color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0}header .sub{font-size:11.5px;opacity:.85}
+.hb{background:#fff;color:#1f3a68;border:none;border-radius:50%;width:32px;height:32px;font-size:19px;font-weight:800}
+main{max-width:560px;margin:0 auto;padding:10px 10px 40px}
+.card{background:#fff;border-radius:14px;padding:12px;margin:10px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.stage{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:2px solid #c9d6ea;background:#fff;border-radius:14px;padding:12px;margin:8px 0;font-size:16px;color:#1d2b44}
+.stage .no{flex:none;width:40px;height:40px;border-radius:50%;background:#1f3a68;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:18px}
+.stage b{display:block;font-size:17px}.stage small{color:#5a6b85}
+.stage .st{margin-left:auto;font-size:20px}
+.intro{background:#fff8e1;border-left:5px solid #f9a825;border-radius:10px;padding:10px 12px;font-size:15.5px;line-height:1.7}
+.code{background:#1c2333;color:#e6edf7;border-radius:12px;padding:8px 4px;font-size:15.5px;line-height:1.55;overflow-x:auto}
+.ln{display:flex;padding:3px 6px;border-radius:6px;white-space:pre-wrap;word-break:break-all}
+.ln .n{color:#6f7d96;width:24px;flex:none;text-align:right;margin-right:8px;font-size:13px;padding-top:2px}
+.ln.now{background:#f9a825;color:#1c2333;font-weight:800}.ln.now .n{color:#1c2333}
+.ln .ar{width:14px;flex:none;color:#1c2333}
+.kw{color:#7fd1ff}.ln.now .kw{color:#0b3a7a}
+.vars{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.box{min-width:74px;border:3px solid #1f3a68;border-radius:10px;text-align:center;background:#fff;overflow:hidden}
+.box .nm{background:#1f3a68;color:#fff;font-size:13px;font-weight:800;padding:2px 6px}
+.box .vl{font-size:24px;font-weight:900;padding:4px 8px;min-height:38px}
+.box.ch{border-color:#e65100;animation:fl .7s}.box.ch .nm{background:#e65100}
+@keyframes fl{0%{transform:scale(1.15)}100%{transform:scale(1)}}
+.arr{display:flex;gap:3px;margin-top:6px;flex-wrap:wrap}
+.cell{width:54px;text-align:center}.cell .v{border:2px solid #1f3a68;border-radius:6px;font-size:19px;font-weight:800;padding:5px 0;background:#fff}
+.cell .ix{font-size:12px;color:#5a6b85;margin-top:2px}.cell.hi .v{background:#ffe082;border-color:#e65100}
+.lab{font-size:13px;font-weight:800;color:#5a6b85;margin:8px 0 2px}
+.out{background:#0f1622;color:#b9f6ca;font-family:Menlo,monospace;border-radius:10px;padding:8px 10px;min-height:38px;font-size:17px}
+.msg{background:#e8f0fe;border-radius:10px;padding:8px 10px;font-size:15px;line-height:1.6;margin-top:8px;min-height:40px}
+table.tr{border-collapse:collapse;margin-top:4px}table.tr td,table.tr th{border:1px solid #b8c5da;padding:3px 10px;text-align:center;font-size:15px}
+table.tr th{background:#dfe7f3}table.tr tr.new td{background:#fff3c4}
+.ctl{display:flex;gap:8px;margin-top:10px}
+.ctl button{border:none;border-radius:12px;padding:14px 6px;font-size:16px;font-weight:800}
+.go{flex:2;background:#e65100;color:#fff}.bk{flex:1;background:#cfd8e6;color:#1d2b44}
+.ask{background:#fff3e0;border:3px solid #e65100;border-radius:14px;padding:10px;margin-top:10px}
+.ask p{margin:0 0 8px;font-weight:800;font-size:16px}
+.chs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chs button{border:2px solid #1f3a68;background:#fff;border-radius:12px;padding:12px 4px;font-size:19px;font-weight:800;color:#1d2b44}
+.chs button.ok{background:#c8e6c9;border-color:#2e7d32}.chs button.ng{background:#ffcdd2;border-color:#c62828}
+.tog{display:flex;align-items:center;gap:6px;font-size:14px;margin-top:8px;color:#5a6b85}
+.q{font-size:16px;line-height:1.7}.q .code{margin:8px 0}
+.fb{margin-top:8px;padding:8px 10px;border-radius:10px;font-size:15px;line-height:1.6}
+.fb.ok{background:#e8f5e9}.fb.ng{background:#ffebee}
+.big{width:100%;border:none;border-radius:12px;padding:14px;font-size:17px;font-weight:800;background:#1f3a68;color:#fff;margin-top:10px}
+.big.or{background:#e65100}
+.rec{background:#eef3fa;border-radius:12px;padding:10px;font-size:15px;line-height:1.8}
+.copy{margin-top:8px;border:none;background:#06c755;color:#fff;border-radius:10px;padding:10px 14px;font-size:15px;font-weight:700}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;padding:18px}.modal.on{display:flex;align-items:center}
+.modal .in{background:#fff;border-radius:14px;padding:14px 16px;max-height:86vh;overflow:auto;width:100%;font-size:15px;line-height:1.7}
+</style></head><body>
+<header><div><h1>プログラムを1行ずつ動かそう</h1><div class="sub">指で分かる 情報Ⅰ ― 共通テスト プログラミング対策</div></div><button class="hb" onclick="help(1)">？</button></header>
+<main id="app"></main>
+<div class="modal" id="help"><div class="in">
+<h3 style="margin-top:0;color:#1f3a68">使い方</h3>
+・共通テストと同じ書き方（共通テスト用プログラム表記）のプログラムを、<b>1行ずつ</b>動かします。<br>
+・オレンジの行が「<b>次に実行する行</b>」です。「▶ 1行すすめる」で、その行が実行されます。<br>
+・変数は「<b>名前の付いた箱</b>」です。中身が変わった箱はオレンジに光ります。<br>
+・ところどころで「<b>この行を実行すると、どうなる？</b>」と聞かれます。予想してから進めよう。「予想しながら進める」を外すと、聞かれずに進みます。<br>
+・最後まで動かしたら「確認問題」（共通テストの空欄の形）を解きます。<br>
+・記録はこの端末に残ります。最初の画面の「先生に送る文をコピー」でLINEに送れます。<br>
+<small style="color:#666">※ 表記は大学入試センターの「共通テスト用プログラム表記」に合わせています。本番では、表記の説明が問題といっしょに配られます。</small>
+<button class="big" onclick="help(0)">とじる</button></div></div>
+<script>
+// ===== ステージ =====
+// r(行番号, {ask,cond,msg,tr,hi}) … その行を「実行する直前」の状態を記録する
+function run(fn){const S=[],V={_out:[]};const r=(ln,o={})=>S.push({ln,V:JSON.parse(JSON.stringify(V)),...o});fn(V,r);r(-1,{msg:'プログラムの終わりまで来た！'});
+ for(let k=0;k<S.length-1;k++)S[k].after=S[k+1].V; return S}
+const STAGES=[
+{t:'変数は「箱」',d:'代入（＝）の意味',
+ intro:'「x = 3」は「xという箱に3を入れる」という意味です。<b>等しい</b>という意味ではありません。<br>「x = x * 2」のように、<b>右側を先に計算して</b>から、左の箱に入れます。前の中身は消えます。',
+ code:['x = 3','y = x + 4','x = x * 2','x = x + y','表示する(x, y)'],
+ cols:null,
+ steps:()=>run((V,r)=>{
+  r(0,{msg:'xの箱に3を入れた。'});V.x=3;
+  r(1,{ask:'y',msg:'右側 x + 4 ＝ 3 + 4 ＝ 7 を計算して、yに入れた。',wrong:[34,4,3]});V.y=V.x+4;
+  r(2,{ask:'x',msg:'右側 x * 2 ＝ 3 × 2 ＝ 6。前の3は消えて、xは6になった。',wrong:[3,32,5]});V.x=V.x*2;
+  r(3,{ask:'x',msg:'右側 x + y ＝ 6 + 7 ＝ 13。xは13になった。yは変わらない。',wrong:[10,6,7]});V.x=V.x+V.y;
+  r(4,{msg:'xとyの中身を表示した。'});V._out.push(V.x+'　'+V.y);
+ }),
+ quiz:[
+  {q:'次のプログラムを実行すると、表示されるのは？',code:['a = 5','b = a','a = a + 1','表示する(b)'],ch:['5','6','1','11'],ans:0,ex:'b = a の時点で、bには5が入ります。そのあとaを6にしても、bの箱の中身は5のままです。'},
+  {q:'「k = k + 1」の意味として正しいのは？',ch:['kの中身を1増やす','kと k+1 が等しい','kに1を入れる','何も起こらない'],ans:0,ex:'右側の k + 1 を先に計算して、その結果をkに入れ直します。だから「1増やす」です。数を数えるときによく使います。'}]},
+{t:'くり返し（合計）',d:'〜ずつ増やしながら繰り返す',
+ intro:'「i を 1 から 5 まで 1 ずつ増やしながら繰り返す:」は、iを1, 2, 3, 4, 5と変えながら、<b>線（｜ ⎿）で囲まれた行</b>を何回も実行します。<br>s = s + i で、sに「今までの合計」がたまっていきます。',
+ code:['s = 0','<k>i</k> を 1 から 5 まで 1 ずつ増やしながら繰り返す:','⎿ s = s + i','表示する(s)'],
+ cols:['i','s'],
+ steps:()=>run((V,r)=>{
+  r(0,{msg:'sの箱に0を入れた（合計を入れる箱を空にした）。'});V.s=0;
+  for(let i=1;i<=5;i++){r(1,{msg:`iに${i}を入れた。くり返しの中へ進む。`});V.i=i;
+   r(2,{ask:'s',tr:true,msg:`s + i ＝ ${V.s} + ${i} ＝ ${V.s+i}。sが${V.s+i}になった。`});V.s+=i;}
+  r(1,{msg:'iが5まで終わったので、くり返しを終わる。'});
+  r(3,{msg:'合計の15を表示した。'});V._out.push(String(V.s));
+ }),
+ quiz:[
+  {q:'1から10までの合計を表示したい。空欄 ア に入るのは？',code:['s = 0','i を 1 から [ ア ] まで 1 ずつ増やしながら繰り返す:','⎿ s = s + i','表示する(s)'],ch:['10','9','11','s'],ans:0,ex:'iを1から10まで変えながら足すので、10です。'},
+  {q:'1から5までの合計の代わりに、2, 4, 6, 8, 10 の合計にしたい。どう変える？',code:['s = 0','i を 2 から 10 まで [ イ ] ずつ増やしながら繰り返す:','⎿ s = s + i'],ch:['2','1','10','5'],ans:0,ex:'iを2から始めて、2ずつ増やせば 2, 4, 6, 8, 10 になります。'}]},
+{t:'もし と あまり（%）',d:'条件分岐と剰余',
+ intro:'「%」は<b>割り算のあまり</b>です（例：7 % 3 は 1）。<br>「もし i % 3 == 0 ならば:」は「iを3で割ったあまりが0なら（＝3の倍数なら）」という意味。<b>==</b> は「等しいか調べる」記号です。<br>条件が<b>真</b>（正しい）なら中の行を実行し、<b>偽</b>（正しくない）ならとばします。',
+ code:['kazu = 0','<k>i</k> を 1 から 10 まで 1 ずつ増やしながら繰り返す:','｜ <k>もし</k> i % 3 == 0 <k>ならば</k>:','⎿ ⎿ kazu = kazu + 1','表示する(kazu)'],
+ cols:['i','i % 3','kazu'],
+ steps:()=>run((V,r)=>{
+  r(0,{msg:'kazu（数を数える箱）を0にした。'});V.kazu=0;
+  for(let i=1;i<=10;i++){r(1,{msg:`iに${i}を入れた。`});V.i=i;
+   const c=i%3===0; V['i % 3']=i%3;
+   r(2,{cond:c,tr:!c,msg:`${i} % 3 ＝ ${i%3}。0と${c?'等しいので<b>真</b>。中の行を実行する。':'等しくないので<b>偽</b>。中の行はとばす。'}`});
+   if(c){r(3,{ask:'kazu',tr:true,msg:`kazuを1増やして${V.kazu+1}にした。`});V.kazu++;}}
+  r(1,{msg:'iが10まで終わったので、くり返しを終わる。'});
+  r(4,{msg:'1〜10の中の3の倍数（3, 6, 9）の個数3を表示した。'});V._out.push(String(V.kazu));
+ }),
+ quiz:[
+  {q:'1から20までの中の、4の倍数の個数を数えたい。空欄 ウ に入るのは？',code:['kazu = 0','i を 1 から 20 まで 1 ずつ増やしながら繰り返す:','｜ もし i % [ ウ ] == 0 ならば:','⎿ ⎿ kazu = kazu + 1'],ch:['4','0','20','1'],ans:0,ex:'4で割ったあまりが0のとき、4の倍数です。'},
+  {q:'17 % 5 の値は？',ch:['2','3','5','12'],ans:0,ex:'17 ÷ 5 ＝ 3 あまり 2。% はあまりなので 2 です。'}]},
+{t:'配列と要素番号',d:'最大値を見つける',
+ intro:'<b>配列</b>は、箱がいくつも並んだものです。共通テストでは配列の名前を大文字で始めます。<br>箱の番号（<b>要素番号</b>）は<b>0から</b>始まります。Tokuten[0] が最初の箱です。<br>「要素数(Tokuten)」は箱の個数（ここでは5）です。',
+ code:['Tokuten = [62, 85, 70, 91, 58]','saidai = Tokuten[0]','<k>i</k> を 1 から 要素数(Tokuten) - 1 まで 1 ずつ増やしながら繰り返す:','｜ <k>もし</k> Tokuten[i] > saidai <k>ならば</k>:','⎿ ⎿ saidai = Tokuten[i]','表示する(saidai)'],
+ cols:['i','Tokuten[i]','saidai'],arr:'Tokuten',
+ steps:()=>run((V,r)=>{
+  r(0,{msg:'5つの箱が並んだ配列Tokutenを作った。番号は0〜4。'});V.Tokuten=[62,85,70,91,58];
+  r(1,{ask:'saidai',hi:0,msg:'Tokuten[0]（0番の箱）の62を、とりあえず最大としてsaidaiに入れた。',wrong:[85,0,58]});V.saidai=62;
+  for(let i=1;i<=4;i++){r(2,{msg:`iに${i}を入れた（要素数5 − 1 ＝ 4 まで）。`});V.i=i;V['Tokuten[i]']=V.Tokuten[i];
+   const c=V.Tokuten[i]>V.saidai;
+   r(3,{cond:c,hi:i,tr:!c,msg:`Tokuten[${i}] ＝ ${V.Tokuten[i]}。${V.Tokuten[i]} > ${V.saidai} は${c?'<b>真</b>。もっと大きいのが見つかった！':'<b>偽</b>。saidaiはそのまま。'}`});
+   if(c){r(4,{ask:'saidai',hi:i,tr:true,msg:`saidaiを${V.Tokuten[i]}に入れかえた。`,wrong:[V.saidai,i,V.Tokuten[i]+1]});V.saidai=V.Tokuten[i];}}
+  r(2,{msg:'iが4まで終わったので、くり返しを終わる。'});
+  r(5,{msg:'最大値の91を表示した。'});V._out.push(String(V.saidai));
+ }),
+ quiz:[
+  {q:'最大値ではなく<b>最小値</b>を表示したい。空欄 エ に入る記号は？',code:['saisho = Tokuten[0]','i を 1 から 要素数(Tokuten) - 1 まで 1 ずつ増やしながら繰り返す:','｜ もし Tokuten[i] [ エ ] saisho ならば:','⎿ ⎿ saisho = Tokuten[i]'],ch:['<','>','==','%'],ans:0,ex:'今の最小より小さい値が見つかったら入れかえます。だから「<」です。'},
+  {q:'Kion = [12, 15, 9, 20] のとき、Kion[2] の値は？',ch:['9','15','12','20'],ans:0,ex:'要素番号は0から数えます。Kion[0]=12, Kion[1]=15, Kion[2]=9 です。'}]},
+{t:'〜の間繰り返す（2進数）',d:'10進数を2進数に直す',
+ intro:'「x > 0 の間繰り返す:」は、<b>条件が真の間</b>ずっとくり返します（回数が決まっていないくり返し）。<br>このプログラムは、13を<b>2進数</b>に直します。2で割ったあまりを、下の位から順に並べていきます（13 → 1101）。',
+ code:['x = 13','kotae = 0','omomi = 1','x > 0 <k>の間繰り返す</k>:','｜ amari = x % 2','｜ kotae = kotae + amari * omomi','｜ omomi = omomi * 10','⎿ x = (x - amari) / 2','表示する(kotae)'],
+ cols:['x','amari','kotae','omomi'],
+ steps:()=>run((V,r)=>{
+  r(0,{msg:'xに13を入れた。'});V.x=13;r(1,{msg:'kotae（答えを作る箱）を0にした。'});V.kotae=0;r(2,{msg:'omomi（今の位：1の位）を1にした。'});V.omomi=1;
+  while(true){const c=V.x>0;r(3,{cond:c,msg:`x ＝ ${V.x}。x > 0 は${c?'<b>真</b>なので、くり返しの中へ。':'<b>偽</b>なので、くり返しを終わる。'}`});if(!c)break;
+   r(4,{ask:'amari',msg:`${V.x} % 2 ＝ ${V.x%2}（2で割ったあまり）。`,wrong:[[0,1].find(v=>v!==V.x%2),2,Math.floor(V.x/2)]});V.amari=V.x%2;
+   r(5,{ask:'kotae',msg:`kotae + amari × omomi ＝ ${V.kotae} + ${V.amari} × ${V.omomi} ＝ ${V.kotae+V.amari*V.omomi}。あまりを今の位に置いた。`});V.kotae+=V.amari*V.omomi;
+   r(6,{msg:`omomiを10倍して${V.omomi*10}にした（次は1つ上の位）。`});V.omomi*=10;
+   r(7,{ask:'x',tr:true,msg:`(${V.x} − ${V.amari}) ÷ 2 ＝ ${(V.x-V.amari)/2}。xを2で割った商にした。`,wrong:[V.x/2,V.x-V.amari,V.x]});V.x=(V.x-V.amari)/2;}
+  r(8,{msg:'13を2進数にした 1101 を表示した。'});V._out.push(String(V.kotae));
+ }),
+ quiz:[
+  {q:'このプログラムで、最初の行を x = 6 に変えると、表示されるのは？',ch:['110','011','101','1100'],ans:0,ex:'6÷2＝3あまり0、3÷2＝1あまり1、1÷2＝0あまり1。あまりを下の位から並べると 110 です。'},
+  {q:'2進数 1011 を10進数にすると？',ch:['11','13','1011','7'],ans:0,ex:'8×1 ＋ 4×0 ＋ 2×1 ＋ 1×1 ＝ 11 です。'}]},
+];
+
+// ===== 記録 =====
+const K='joho1_trace_v1';
+let R={}; try{R=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+let predict=true; try{predict=localStorage.getItem(K+'_p')!=='0'}catch(e){}
+function save(){try{localStorage.setItem(K,JSON.stringify(R))}catch(e){}}
+const app=document.getElementById('app');
+let cur=null, S=[], k=0, asked=null, askCount={}, trRows=[], pend=false, quizI=0, qWrong=false;
+
+function home(){
+ cur=null;let h=`<div class="card intro">共通テスト「情報Ⅰ」のプログラミングの問題は、<b>変数の中身が1行ごとにどう変わるか</b>を追えれば解けます。<br>5つのステージで、指で1行ずつ動かして確かめよう。</div>`;
+ STAGES.forEach((s,i)=>{const r=R[i]||{};h+=`<button class="stage" onclick="start(${i})"><span class="no">${i+1}</span><span><b>${s.t}</b><small>${s.d}</small></span><span class="st">${r.done?'✅':''}</span></button>`});
+ const any=Object.keys(R).length;
+ if(any) h+=`<div class="card"><div class="lab">📊 記録</div><div class="rec">${recText().replace(/\n/g,'<br>')}</div><button class="copy" onclick="copyRec()">📋 先生に送る文をコピー</button></div>`;
+ app.innerHTML=h;window.scrollTo(0,0);
+}
+function recText(){
+ return STAGES.map((s,i)=>{const r=R[i];if(!r)return `${i+1}. ${s.t}：まだ`;
+  return `${i+1}. ${s.t}：${r.done?'完了':'途中'}　予想 ${r.pOk||0}/${r.pAll||0} 正解　確認問題 1回目で${r.qOk||0}/${s.quiz.length}`}).join('\n');
+}
+function start(i){cur=i;const s=STAGES[i];S=s.steps();k=0;asked=null;askCount={};trRows=[];pend=false;R[i]=R[i]||{pOk:0,pAll:0};save();
+ app.innerHTML=`<div class="card"><div class="lab">ステージ${i+1}　${s.t}</div><div class="intro">${s.intro}</div></div><div id="st"></div>`;draw();window.scrollTo(0,0)}
+function codeHTML(lines,now){return '<div class="code">'+lines.map((l,j)=>`<div class="ln ${j===now?'now':''}"><span class="ar">${j===now?'▶':''}</span><span class="n">${j+1}</span><span>${l.replace(/<k>/g,'<span class="kw">').replace(/<\/k>/g,'</span>')}</span></div>`).join('')+'</div>'}
+function show(v){return Array.isArray(v)?'['+v.join(', ')+']':(v===undefined?'':v)}
+function draw(){
+ const s=STAGES[cur], st=S[k], prev=k>0?S[k-1]:null;
+ const V=st.V, P=prev?prev.V:{};
+ let h=codeHTML(s.code,st.ln);
+ h+='<div class="lab">変数の箱</div><div class="vars">';
+ const names=Object.keys(V).filter(n=>n!=='_out'&&!Array.isArray(V[n])&&!n.includes('[')&&!n.includes('%'));
+ if(!names.length)h+='<span style="color:#888;font-size:14px">（まだ箱はありません）</span>';
+ names.forEach(n=>{const ch=prev&&P[n]!==V[n];h+=`<div class="box ${ch?'ch':''}"><div class="nm">${n}</div><div class="vl">${show(V[n])}</div></div>`});
+ h+='</div>';
+ if(s.arr&&V[s.arr]){const hi=st.hi!==undefined?st.hi:(prev?prev.hi:undefined);h+=`<div class="lab">配列 ${s.arr}（下の数字が要素番号）</div><div class="arr">`+V[s.arr].map((x,j)=>`<div class="cell ${j===hi?'hi':''}"><div class="v">${x}</div><div class="ix">[${j}]</div></div>`).join('')+'</div>'}
+ h+=`<div class="lab">表示されたもの</div><div class="out">${V._out.join('<br>')||'&nbsp;'}</div>`;
+ h+=`<div class="msg">${prev?'💬 '+(prev.msg||''):'💬 オレンジの行が、次に実行する行です。「▶ 1行すすめる」を押そう。'}</div>`;
+ if(s.cols&&trRows.length){h+=`<div class="lab">トレース表（変数の変化の記録）</div><table class="tr"><tr>${s.cols.map(c=>`<th>${c}</th>`).join('')}</tr>`+trRows.map((r,j)=>`<tr class="${j===trRows.length-1&&prev&&prev.tr?'new':''}">${s.cols.map(c=>`<td>${show(r[c])}</td>`).join('')}</tr>`).join('')+'</table>'}
+ // 予想
+ const needAsk=predict&&st.ln>=0&&(st.ask||st.cond!==undefined)&&(askCount[k+'_seen']||((askCount[st.ln]||0)<3));
+ if(st.ln<0){h+=`<button class="big or" onclick="toQuiz()">確認問題へ ▶</button><div class="ctl"><button class="bk" onclick="back()">◀ もどる</button><button class="bk" onclick="start(${cur})">最初から</button></div>`}
+ else if(needAsk&&!pend){
+  let q,opts,ans;
+  if(st.cond!==undefined){q=`この行の条件は、真？ 偽？`;opts=['真','偽'];ans=st.cond?'真':'偽'}
+  else{const a=st.after[st.ask];ans=String(a);q=`この行を実行すると、<b>${st.ask}</b> はいくつになる？`;
+   let w=(st.wrong||[]).map(String);const auto=[a+1,a-1,V[st.ask],a*2,a+2].map(String);for(const x of auto)if(w.length<3&&!w.includes(x)&&x!==ans&&x!=='undefined'&&x!=='NaN')w.push(x);
+   w=w.filter(x=>x!==ans).slice(0,3);opts=shuffle([ans,...w])}
+  asked={ans};
+  h+=`<div class="ask"><p>🤔 ${q}</p><div class="chs">${opts.map(o=>`<button onclick="pick(this,'${o}')">${o}</button>`).join('')}</div></div>`;
+  h+=`<div class="ctl"><button class="bk" onclick="back()">◀ もどる</button></div>`;
+ } else {
+  h+=`<div class="ctl"><button class="bk" onclick="back()" ${k?'':'disabled'}>◀ もどる</button><button class="go" onclick="step()">▶ 1行すすめる</button></div>`;
+ }
+ h+=`<label class="tog"><input type="checkbox" ${predict?'checked':''} onchange="setPredict(this.checked)"> 予想しながら進める</label>`;
+ h+=`<button class="bk" style="width:100%;margin-top:8px;border:none;border-radius:12px;padding:10px;font-size:15px" onclick="home()">ステージ一覧にもどる</button>`;
+ document.getElementById('st').innerHTML=h;
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function setPredict(v){predict=v;try{localStorage.setItem(K+'_p',v?'1':'0')}catch(e){}draw()}
+function pick(btn,o){
+ const st=S[k];const r=R[cur];
+ if(!askCount[k+'_seen']){askCount[k+'_seen']=1;askCount[st.ln]=(askCount[st.ln]||0)+1;r.pAll++;if(o===asked.ans)r.pOk++;save()}
+ btn.parentNode.querySelectorAll('button').forEach(b=>{b.disabled=true;if(b.textContent===asked.ans)b.classList.add('ok')});
+ if(o!==asked.ans)btn.classList.add('ng');
+ setTimeout(()=>{pend=true;step()},o===asked.ans?550:1300);
+}
+function step(){const st=S[k];if(st.tr&&STAGES[cur].cols){const row={};STAGES[cur].cols.forEach(c=>row[c]=st.after[c]);trRows.push(row)}
+ k=Math.min(S.length-1,k+1);pend=false;draw()}
+function back(){if(k<=0)return;k--;const st=S[k];if(st.tr&&STAGES[cur].cols)trRows.pop();pend=true;draw()}
+// ===== 確認問題 =====
+function toQuiz(){quizI=0;qWrong=false;R[cur].qOk=0;R[cur].qDone=0;save();drawQ()}
+function drawQ(){
+ const s=STAGES[cur],q=s.quiz[quizI];
+ let h=`<div class="card q"><div class="lab">確認問題 ${quizI+1} / ${s.quiz.length}</div>${q.q}${q.code?codeHTML(q.code,-1):''}<div class="chs" style="margin-top:8px">${shuffle(q.ch.map((c,j)=>({c,j}))).map(o=>`<button onclick="ansQ(this,${o.j})">${o.c.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</button>`).join('')}</div><div id="fb"></div></div>`;
+ document.getElementById('st').innerHTML=h;
+}
+function ansQ(btn,j){
+ const s=STAGES[cur],q=s.quiz[quizI];
+ if(j===q.ans){btn.classList.add('ok');btn.parentNode.querySelectorAll('button').forEach(b=>b.disabled=true);
+  if(!qWrong){R[cur].qOk++;save()}
+  const last=quizI===s.quiz.length-1;
+  document.getElementById('fb').innerHTML=`<div class="fb ok">⭕ 正解！ ${q.ex}</div><button class="big ${last?'or':''}" onclick="${last?'finish()':'quizI++;qWrong=false;drawQ()'}">${last?'ステージクリア ▶':'次の問題へ ▶'}</button>`;
+ }else{btn.classList.add('ng');btn.disabled=true;qWrong=true;document.getElementById('fb').innerHTML=`<div class="fb ng">もう一度考えてみよう。上のプログラムを、1行ずつ頭の中で動かしてみて。</div>`}
+}
+function finish(){R[cur].done=true;save();const s=STAGES[cur];const r=R[cur];
+ const nx=cur+1<STAGES.length;
+ document.getElementById('st').innerHTML=`<div class="card" style="text-align:center"><div style="font-size:44px">🎉</div><b style="font-size:19px">ステージ${cur+1}「${s.t}」クリア！</b><div class="rec" style="margin-top:10px;text-align:left">予想：${r.pOk}/${r.pAll} 正解<br>確認問題：1回目で ${r.qOk}/${s.quiz.length} 正解</div>
+ ${nx?`<button class="big or" onclick="start(${cur+1})">次のステージ「${STAGES[cur+1].t}」へ ▶</button>`:''}<button class="big" onclick="home()">ステージ一覧へ</button></div>`;window.scrollTo(0,0)}
+function copyRec(){const s='【指で分かる情報Ⅰ プログラムを1行ずつ 記録】\n'+recText();
+ const done=()=>alert('コピーしました。LINEに貼りつけて送ってください。');
+ if(navigator.clipboard)navigator.clipboard.writeText(s).then(done,()=>prompt('この文をコピーしてください',s));else prompt('この文をコピーしてください',s)}
+function help(on){document.getElementById('help').classList.toggle('on',!!on)}
+home();
+</script></body></html>

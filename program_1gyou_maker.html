@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>1行ずつメーカー｜共通テスト表記のプログラムを数学の目で動かす</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:#eef2f7;color:#1d2b44}
+header{background:#1f3a68;color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0}header .sub{font-size:11.5px;opacity:.85}
+.hb{background:#fff;color:#1f3a68;border:none;border-radius:50%;width:32px;height:32px;font-size:19px;font-weight:800}
+main{max-width:600px;margin:0 auto;padding:10px 10px 40px}
+.card{background:#fff;border-radius:14px;padding:12px;margin:10px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.lab{font-size:13px;font-weight:800;color:#5a6b85;margin:8px 0 3px}
+select,textarea,input[type=text]{width:100%;font-size:16px;border:2px solid #c9d6ea;border-radius:10px;padding:8px;font-family:inherit}
+textarea{min-height:240px;line-height:1.6;white-space:pre;overflow-x:auto}
+.ins{display:flex;gap:6px;margin-top:6px}.ins button{flex:1;border:2px solid #1f3a68;background:#fff;border-radius:10px;padding:8px 0;font-size:17px;font-weight:800;color:#1f3a68}
+.big{width:100%;border:none;border-radius:12px;padding:14px;font-size:17px;font-weight:800;background:#e65100;color:#fff;margin-top:10px}
+.sec{background:#cfd8e6;color:#1d2b44}
+.err{background:#ffebee;border-left:5px solid #c62828;border-radius:10px;padding:10px;margin-top:10px;font-size:15px;line-height:1.6;white-space:pre-wrap}
+.code{background:#1c2333;color:#e6edf7;border-radius:12px;padding:8px 4px;font-size:15px;line-height:1.55}
+.ln{display:flex;padding:3px 6px;border-radius:6px;white-space:pre-wrap;word-break:break-all}
+.ln .n{color:#6f7d96;width:24px;flex:none;text-align:right;margin-right:8px;font-size:13px;padding-top:2px}
+.ln.now{background:#f9a825;color:#1c2333;font-weight:800}.ln.now .n{color:#1c2333}
+.ln .ar{width:14px;flex:none}
+.eye{background:#fff8e1;border:2px solid #f9a825;border-radius:12px;padding:8px 10px;margin-top:8px;font-size:19px;font-weight:700;font-family:"Times New Roman","Hiragino Mincho ProN",serif}
+.eye small{display:block;font-family:-apple-system,"Hiragino Sans",sans-serif;font-size:12px;color:#8a6d00;font-weight:800}
+sub{font-size:.65em;color:#d84315;font-weight:800}
+.vars{display:flex;flex-wrap:wrap;gap:8px}
+.box{min-width:70px;border:3px solid #1f3a68;border-radius:10px;text-align:center;background:#fff;overflow:hidden}
+.box .nm{background:#1f3a68;color:#fff;font-size:13px;font-weight:800;padding:2px 6px}
+.box .vl{font-size:22px;font-weight:900;padding:4px 8px;min-height:36px}
+.box.ch{border-color:#e65100;animation:fl .7s}.box.ch .nm{background:#e65100}
+@keyframes fl{0%{transform:scale(1.15)}100%{transform:scale(1)}}
+.arr{display:flex;gap:3px;flex-wrap:wrap;margin-bottom:4px}
+.cell{min-width:46px;text-align:center}.cell .v{border:2px solid #1f3a68;border-radius:6px;font-size:17px;font-weight:800;padding:4px 3px;background:#fff}
+.cell .ix{font-size:11px;color:#5a6b85}.cell.ch .v{background:#ffe082;border-color:#e65100}
+.out{background:#0f1622;color:#b9f6ca;font-family:Menlo,monospace;border-radius:10px;padding:8px 10px;min-height:36px;font-size:16px;white-space:pre-wrap}
+.msg{background:#e8f0fe;border-radius:10px;padding:8px 10px;font-size:15px;line-height:1.6;margin-top:8px}
+.scroll{max-height:240px;overflow:auto;border-radius:8px}
+table.tr{border-collapse:collapse}table.tr td,table.tr th{border:1px solid #b8c5da;padding:3px 9px;text-align:center;font-size:14.5px;white-space:nowrap}
+table.tr th{background:#dfe7f3;position:sticky;top:0}table.tr td.ch{background:#fff3c4;font-weight:800}
+.log{font-family:"Times New Roman","Hiragino Mincho ProN",serif;font-size:17px;line-height:1.7;background:#fffdf5;border-radius:8px;padding:6px 10px}
+.log div.last{background:#fff3c4;border-radius:4px}
+.ctl{display:flex;gap:8px;margin-top:10px}
+.ctl button{border:none;border-radius:12px;padding:14px 6px;font-size:16px;font-weight:800}
+.go{flex:2;background:#e65100;color:#fff}.bk{flex:1;background:#cfd8e6;color:#1d2b44}
+.ask{background:#fff3e0;border:3px solid #e65100;border-radius:14px;padding:10px;margin-top:10px}
+.ask p{margin:0 0 8px;font-weight:800;font-size:16px}
+.chs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chs button{border:2px solid #1f3a68;background:#fff;border-radius:12px;padding:12px 4px;font-size:19px;font-weight:800;color:#1d2b44}
+.chs button.ok{background:#c8e6c9;border-color:#2e7d32}.chs button.ng{background:#ffcdd2;border-color:#c62828}
+.togs{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:10px;color:#3c4a63}
+.togs label{display:flex;align-items:center;gap:4px}
+.seg{display:inline-flex;border:2px solid #1f3a68;border-radius:8px;overflow:hidden}.seg button{border:none;background:#fff;padding:3px 10px;font-size:15px;font-weight:800;color:#1f3a68}.seg button.on{background:#1f3a68;color:#fff}
+.note{font-size:13px;color:#5a6b85;line-height:1.6}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;padding:18px}.modal.on{display:flex;align-items:center}
+.modal .in{background:#fff;border-radius:14px;padding:14px 16px;max-height:86vh;overflow:auto;width:100%;font-size:15px;line-height:1.7}
+</style></head><body>
+<header><div><h1>1行ずつメーカー</h1><div class="sub">共通テスト表記のプログラムを、数学の目で1行ずつ動かす</div></div><button class="hb" onclick="help(1)">？</button></header>
+<main id="app"></main>
+<div class="modal" id="help"><div class="in">
+<h3 style="margin-top:0;color:#1f3a68">使い方</h3>
+<b>① 作る</b>：共通テスト用プログラム表記で書いたプログラムを、貼りつけるか入力します。見本から選ぶこともできます。<br>
+・ブロック（くり返しや、もしの中）は「｜」「⎿」の線で表します。ボタンで入力できます。行の頭をスペースでそろえてもかまいません。<br>
+・問題文の「(01)」のような行番号は、付いたままでも大丈夫です。<br>
+<b>② 動かす</b>：「▶ 1行すすめる」で1行ずつ実行します。<br>
+・<b>数学の目</b>：次に実行する行を、添え字つきの式（例：s<sub>3</sub> ← s<sub>2</sub> + i<sub>3</sub>）で表示します。右側は「今の中身（いちばん新しい添え字）」で計算し、左側だけ添え字が1つ進みます。<br>
+・<b>式の記録</b>：実行した代入を、数学の式として上から並べます。<br>
+・<b>トレース表</b>：代入のたびに、すべての変数の中身を1行ずつ記録します。<br>
+・「予想しながら進める」にすると、代入の結果や条件の真偽を、実行する前に聞かれます（同じ行は3回まで）。<br>
+<p class="note">使える書き方：代入（x = 3、Akibi = [5, 3, 4]、Akibi[2] = 7、a = 1, b = 2）、表示する(…)、もし〜ならば: / そうでなくもし〜ならば: / そうでなければ:、iを1から10まで1ずつ増やしながら繰り返す:（減らしながら も可）、〜の間繰り返す:、演算 + - * / ÷（商の整数部分） %（あまり） **（べき乗）、比較 == != &lt; &lt;= &gt; &gt;=、かつ・または・でない、関数 要素数() 整数() 切り捨て() 二進()、【外部からの入力】。<br>※ 本番の共通テストでは、表記の説明が問題といっしょに配られます。細かい書き方は、その説明に従ってください。</p>
+<button class="big sec" onclick="help(0)">とじる</button></div></div>
+<script>
+// ================= 見本 =================
+const SAMPLES={
+'入れかえ（よくある落とし穴）':'a = 3\nb = 5\na = b\nb = a\n表示する(a, b)',
+'入れかえ（正しい方法）':'a = 3\nb = 5\ntmp = a\na = b\nb = tmp\n表示する(a, b)',
+'合計':'s = 0\ni を 1 から 5 まで 1 ずつ増やしながら繰り返す:\n⎿ s = s + i\n表示する(s)',
+'フィボナッチ（漸化式そのもの）':'a = 1\nb = 1\nk を 3 から 8 まで 1 ずつ増やしながら繰り返す:\n｜ c = a + b\n｜ a = b\n⎿ b = c\n表示する(b)',
+'3の倍数を数える':'kazu = 0\ni を 1 から 10 まで 1 ずつ増やしながら繰り返す:\n｜ もし i % 3 == 0 ならば:\n⎿ ⎿ kazu = kazu + 1\n表示する(kazu)',
+'最大値（配列）':'Tokuten = [62, 85, 70, 91, 58]\nsaidai = Tokuten[0]\ni を 1 から 要素数(Tokuten) - 1 まで 1 ずつ増やしながら繰り返す:\n｜ もし Tokuten[i] > saidai ならば:\n⎿ ⎿ saidai = Tokuten[i]\n表示する(saidai)',
+'2進数に直す':'x = 13\nkotae = 0\nomomi = 1\nx > 0 の間繰り返す:\n｜ amari = x % 2\n｜ kotae = kotae + amari * omomi\n｜ omomi = omomi * 10\n⎿ x = x ÷ 2\n表示する(kotae)',
+'成績の判定（そうでなくもし）':'Ten = [92, 67, 45]\ni を 0 から 2 まで 1 ずつ増やしながら繰り返す:\n｜ もし Ten[i] >= 80 ならば:\n｜ ｜ 表示する(Ten[i], "A")\n｜ そうでなくもし Ten[i] >= 60 ならば:\n｜ ｜ 表示する(Ten[i], "B")\n｜ そうでなければ:\n⎿ ⎿ 表示する(Ten[i], "C")',
+'硬貨の枚数（共通テスト風）':'Kouka = [500, 100, 50, 10, 5, 1]\nkingaku = 【外部からの入力】\nmaisu = 0\nnokori = kingaku\ni を 0 から 要素数(Kouka) - 1 まで 1 ずつ増やしながら繰り返す:\n｜ maisu = maisu + nokori ÷ Kouka[i]\n⎿ nokori = nokori % Kouka[i]\n表示する(maisu)',
+};
+
+// ================= 字句・構文 =================
+class PErr extends Error{constructor(m,ln){super(m);this.ln=ln}}
+function norm(s){
+ const map={'＝':'=','＋':'+','－':'-','−':'-','×':'*','＊':'*','／':'/','（':'(','）':')','［':'[','］':']','，':',','、':',','＜':'<','＞':'>','≦':'<=','≧':'>=','≠':'!=','：':':','％':'%','“':'"','”':'"','「':'"','」':'"','└':'⎿','|':'｜','┃':'｜','│':'｜','∟':'⎿','　':' '};
+ const one=t=>t.replace(/[０-９Ａ-Ｚａ-ｚ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/./g,c=>map[c]??c);
+ return s.replace(/[「“”」]/g,'"').split('"').map((t,i)=>i%2?t:one(t)).join('"');
+}
+function tokenize(s,ln){
+ const T=[];let i=0;
+ while(i<s.length){const c=s[i];
+  if(c===' '||c==='\t'){i++;continue}
+  if(/[0-9]/.test(c)){let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;T.push({t:'num',v:parseFloat(s.slice(i,j))});i=j;continue}
+  if(c==='"'){let j=s.indexOf('"',i+1);if(j<0)throw new PErr('文字列の " が閉じていません。',ln);T.push({t:'str',v:s.slice(i+1,j)});i=j+1;continue}
+  if(c==='【'){let j=s.indexOf('】',i);if(j<0)throw new PErr('【 が閉じていません。',ln);T.push({t:'input'});i=j+1;continue}
+  if(/[A-Za-z_]/.test(c)){let j=i;while(j<s.length&&/[A-Za-z0-9_]/.test(s[j]))j++;T.push({t:'id',v:s.slice(i,j)});i=j;continue}
+  if(/[\u3040-\u30ff\u4e00-\u9fff々ー]/.test(c)){let j=i;while(j<s.length&&/[\u3040-\u30ff\u4e00-\u9fff々ー]/.test(s[j]))j++;T.push({t:'word',v:s.slice(i,j)});i=j;continue}
+  const two=s.slice(i,i+2);
+  if(['==','!=','<=','>=','**'].includes(two)){T.push({t:'op',v:two});i+=2;continue}
+  if('+-*/÷%()[],=<>'.includes(c)){T.push({t:'op',v:c});i++;continue}
+  if(c==='□'||c==='ア'||c==='イ')throw new PErr('空欄（ア・イなど）が残っています。中身を入れてから動かしてください。',ln);
+  throw new PErr(`「${c}」は読めません。`,ln);
+ }return T}
+function parseExpr(T,ln){let p=0;const peek=()=>T[p],eat=(v)=>{const t=T[p];if(!t||(v&&t.v!==v))throw new PErr(v?`「${v}」が足りないようです。`:'式が途中で終わっています。',ln);p++;return t};
+ const isop=(v)=>T[p]&&(T[p].t==='op'||T[p].t==='word')&&T[p].v===v;
+ function or(){let e=and();while(isop('または')){p++;e={k:'bin',op:'または',a:e,b:and()}}return e}
+ function and(){let e=not();while(isop('かつ')){p++;e={k:'bin',op:'かつ',a:e,b:not()}}return e}
+ function not(){let e=cmp();while(isop('でない')){p++;e={k:'not',a:e}}return e}
+ function cmp(){let e=add();while(T[p]&&T[p].t==='op'&&['==','!=','<','<=','>','>='].includes(T[p].v)){const op=T[p++].v;e={k:'bin',op,a:e,b:add()}}return e}
+ function add(){let e=mul();while(T[p]&&T[p].t==='op'&&['+','-'].includes(T[p].v)){const op=T[p++].v;e={k:'bin',op,a:e,b:mul()}}return e}
+ function mul(){let e=pw();while(T[p]&&T[p].t==='op'&&['*','/','÷','%'].includes(T[p].v)){const op=T[p++].v;e={k:'bin',op,a:e,b:pw()}}return e}
+ function pw(){let e=un();if(isop('**')){p++;e={k:'bin',op:'**',a:e,b:pw()}}return e}
+ function un(){if(isop('-')){p++;return{k:'neg',a:un()}}return post()}
+ function post(){let e=prim();while(isop('[')){p++;const ix=or();eat(']');e={k:'idx',a:e,i:ix}}return e}
+ function prim(){const t=peek();if(!t)throw new PErr('式が途中で終わっています。',ln);
+  if(t.t==='num'){p++;return{k:'num',v:t.v}}
+  if(t.t==='str'){p++;return{k:'str',v:t.v}}
+  if(t.t==='input'){p++;return{k:'input'}}
+  if(t.t==='id'){p++;return{k:'var',n:t.v}}
+  if(t.t==='word'&&T[p+1]&&T[p+1].v==='('){p+=2;const args=[];if(!isop(')')){args.push(or());while(isop(',')){p++;args.push(or())}}eat(')');return{k:'call',f:t.v,args}}
+  if(isop('(')){p++;const e=or();eat(')');return{k:'par',a:e}}
+  if(isop('[')){p++;const items=[];if(!isop(']')){items.push(or());while(isop(',')){p++;items.push(or())}}eat(']');return{k:'arr',items}}
+  throw new PErr(`「${t.v??'?'}」の使い方が読めません。`,ln)}
+ const e=or();if(p<T.length)throw new PErr(`「${T[p].v??''}」から後ろが読めません。`,ln);return e}
+function splitTop(T,sep){const parts=[[]];let d=0;for(const t of T){if(t.t==='op'&&(t.v==='('||t.v==='['))d++;if(t.t==='op'&&(t.v===')'||t.v===']'))d--;if(d===0&&t.t==='op'&&t.v===sep){parts.push([]);continue}parts[parts.length-1].push(t)}return parts}
+function parseStmtLine(text,ln){
+ let m;
+ if(m=text.match(/^(.+?)\s*を\s*(.+?)\s*から\s*(.+?)\s*まで\s*(.+?)\s*ずつ\s*(増やし|減らし)ながら\s*(繰り返す|くり返す)\s*:?$/))
+  return{k:'for',v:m[1].trim(),a:parseExpr(tokenize(m[2],ln),ln),b:parseExpr(tokenize(m[3],ln),ln),s:parseExpr(tokenize(m[4],ln),ln),dec:m[5]==='減らし',ln};
+ if(m=text.match(/^(.+?)\s*の間\s*(繰り返す|くり返す)\s*:?$/))return{k:'while',c:parseExpr(tokenize(m[1],ln),ln),ln};
+ if(m=text.match(/^そうでなくもし\s*(.+?)\s*ならば\s*:?$/))return{k:'elif',c:parseExpr(tokenize(m[1],ln),ln),ln};
+ if(m=text.match(/^もし\s*(.+?)\s*ならば\s*:?$/))return{k:'if',c:parseExpr(tokenize(m[1],ln),ln),ln};
+ if(/^そうでなければ\s*:?$/.test(text))return{k:'else',ln};
+ if(m=text.match(/^表示する\s*\((.*)\)\s*$/)){const T=tokenize(m[1],ln);const args=T.length?splitTop(T,',').map(x=>parseExpr(x,ln)):[];return{k:'print',args,ln}}
+ const T=tokenize(text,ln);
+ const segs=splitTop(T,',');
+ const asg=seg=>{let d=0,at=-1;seg.forEach((t,j)=>{if(t.t==='op'&&(t.v==='('||t.v==='['))d++;if(t.t==='op'&&(t.v===')'||t.v===']'))d--;if(d===0&&t.t==='op'&&t.v==='='&&at<0)at=j});return at};
+ if(segs.every(s=>asg(s)>0)&&segs.length>1||asg(T)>0&&segs.length===1||segs.every(s=>asg(s)>0)){
+  const list=(segs.every(s=>asg(s)>0)?segs:[T]).map(seg=>{const at=asg(seg);const L=parseExpr(seg.slice(0,at),ln);if(!(L.k==='var'||L.k==='idx'))throw new PErr('「=」の左側には、変数か配列の要素を書きます。',ln);return{L,R:parseExpr(seg.slice(at+1),ln)}});
+  return{k:'asg',list,ln}}
+ throw new PErr('この行の書き方が読めません。',ln);
+}
+function parseProgram(src){
+ const raw=norm(src).split(/\r?\n/);const L=[];
+ raw.forEach((r,i)=>{let s=r.replace(/^\s*\(\d{1,3}\)\s*/,'');if(/^\s*\d{1,3}[ .:]\s*\S/.test(s)&&!/^\s*\d{1,3}\s*[=+\-*/%<>]/.test(s))s=s.replace(/^\s*\d{1,3}[ .:]\s*/,'');
+  if(!s.trim()||/^\s*#/.test(s))return;
+  let j=0,marks=0,width=0;while(j<s.length&&/[ \t｜⎿]/.test(s[j])){if(s[j]==='｜'||s[j]==='⎿')marks++;else width+=s[j]==='\t'?4:1;j++}
+  L.push({src:r,disp:s.trim().replace(/\s+/g,' '),body:s.slice(j).trim(),marks,width,ln:i})});
+ if(!L.length)throw new PErr('プログラムが空です。',0);
+ const useMarks=L.some(l=>l.marks>0);
+ if(useMarks)L.forEach(l=>l.d=l.marks);
+ else{const ws=[...new Set(L.map(l=>l.width))].sort((a,b)=>a-b);L.forEach(l=>l.d=ws.indexOf(l.width))}
+ // 表示用（行頭の線をそろえる）
+ const lines=L.map(l=>{const pre=useMarks?l.src.trim().match(/^[｜⎿\s]*/)[0].replace(/\s+/g,' '):'　'.repeat(l.d);return{text:(useMarks?norm(pre):pre)+l.body,ln:l.ln}});
+ let idx=0;
+ function block(depth){const out=[];
+  while(idx<L.length){const l=L[idx];if(l.d<depth)break;if(l.d>depth)throw new PErr('行の頭の線（｜ ⎿）やずらし方が合っていません。',l.ln);
+   const st=parseStmtLine(l.body,l.ln);st.li=idx;idx++;
+   if(st.k==='elif'||st.k==='else')throw new PErr(`「${st.k==='else'?'そうでなければ':'そうでなくもし'}」の前に「もし」がありません。`,l.ln);
+   if(['for','while','if'].includes(st.k)){st.body=block(depth+1);if(!st.body.length)throw new PErr('くり返しや「もし」の中身がありません。次の行の頭に ｜ や ⎿ を付けてください。',l.ln);
+    if(st.k==='if'){st.chain=[{c:st.c,body:st.body,li:st.li}];
+     while(idx<L.length&&L[idx].d===depth){const s2=parseStmtLine(L[idx].body,L[idx].ln);if(s2.k!=='elif'&&s2.k!=='else')break;const li=idx;idx++;const b=block(depth+1);if(!b.length)throw new PErr('中身がありません。',L[li].ln);
+      st.chain.push({c:s2.k==='elif'?s2.c:null,body:b,li});if(s2.k==='else')break}}}
+   out.push(st)}
+  return out}
+ const prog=block(0);if(idx<L.length)throw new PErr('行の頭の線（｜ ⎿）やずらし方が合っていません。',L[idx].ln);
+ return{prog,lines};
+}
+
+// ================= 実行 =================
+const fmt=v=>{if(Array.isArray(v))return'['+v.map(fmt).join(', ')+']';if(typeof v==='number'){if(!isFinite(v))return'∞';return String(Math.round(v*1e6)/1e6)}if(typeof v==='boolean')return v?'真':'偽';if(v===undefined)return'?';return'"'+v+'"'};
+const fmtOut=v=>typeof v==='string'?v:fmt(v);
+function runAll(prog,inputs){
+ const V={},ver={},out=[],steps=[];let inp=0,count=0;
+ const snap=()=>({V:JSON.parse(JSON.stringify(V)),ver:{...ver},out:[...out]});
+ function ev(e,li){switch(e.k){
+  case 'num':return e.v;case 'str':return e.v;case 'par':return ev(e.a,li);
+  case 'input':{if(inp>=inputs.length)throw new PErr('【外部からの入力】に使う値が足りません。下の欄に入れてください。',li);return inputs[inp++]}
+  case 'var':if(!(e.n in V))throw new PErr(`${e.n} にはまだ何も入っていません。`,li);return V[e.n];
+  case 'arr':return e.items.map(x=>ev(x,li));
+  case 'neg':return -ev(e.a,li);
+  case 'not':return !ev(e.a,li);
+  case 'idx':{const a=ev(e.a,li),i=ev(e.i,li);if(!Array.isArray(a))throw new PErr(`${show(e.a)} は配列ではありません。`,li);if(!(Number.isInteger(i)&&i>=0&&i<a.length))throw new PErr(`${show(e.a)}[${fmt(i)}] はありません（要素番号は 0〜${a.length-1}）。`,li);return a[i]}
+  case 'call':{const a=e.args.map(x=>ev(x,li));
+   if(e.f==='要素数'){if(!Array.isArray(a[0]))throw new PErr('要素数( ) の中は配列です。',li);return a[0].length}
+   if(e.f==='整数'||e.f==='切り捨て')return Math.floor(a[0]);
+   if(e.f==='二進')return Number(a[0]).toString(2);
+   if(e.f==='絶対値')return Math.abs(a[0]);
+   throw new PErr(`関数「${e.f}」はこの道具では使えません。`,li)}
+  case 'bin':{if(e.op==='かつ')return ev(e.a,li)&&ev(e.b,li);if(e.op==='または')return ev(e.a,li)||ev(e.b,li);
+   const a=ev(e.a,li),b=ev(e.b,li);
+   switch(e.op){case '+':return(typeof a==='string'||typeof b==='string')?fmtOut(a)+fmtOut(b):a+b;case '-':return a-b;case '*':return a*b;
+    case '/':if(b===0)throw new PErr('0で割っています。',li);return a/b;case '÷':if(b===0)throw new PErr('0で割っています。',li);return Math.floor(a/b);
+    case '%':if(b===0)throw new PErr('0で割っています。',li);return((a%b)+b)%b;case '**':return a**b;
+    case '==':return a===b;case '!=':return a!==b;case '<':return a<b;case '<=':return a<=b;case '>':return a>b;case '>=':return a>=b}}}}
+ function rec(o){if(++count>3000)throw new PErr('3000行をこえても終わりません。くり返しが終わらないプログラムかもしれません。',o.li);steps.push({...o,...snap()})}
+ function assign(L,val,li){if(L.k==='var'){V[L.n]=val;ver[L.n]=(ver[L.n]||0)+1;return L.n}
+  const path=[];let e=L;while(e.k==='idx'){path.unshift(ev(e.i,li));e=e.a}
+  if(e.k!=='var'||!Array.isArray(V[e.n]))throw new PErr(`${show(e)} は配列ではありません。`,li);
+  let a=V[e.n];for(let k=0;k<path.length-1;k++)a=a[path[k]];const last=path[path.length-1];
+  if(!(Number.isInteger(last)&&last>=0&&last<a.length))throw new PErr(`${show(L)} の要素番号 ${fmt(last)} はありません（0〜${a.length-1}）。`,li);
+  a[last]=val;return e.n+'['+path.join('][')+']'}
+ function block(B){for(const s of B)stmt(s)}
+ function stmt(s){const li=s.li;
+  if(s.k==='asg'){
+   if(s.list.length===1){const {L,R}=s.list[0];const val=ev(R,li);rec({li,type:'asg',L,R,val,tgt:L.k==='var'?L.n:null});const name=assign(L,val,li);steps[steps.length-1].name=name}
+   else{const vals=s.list.map(x=>ev(x.R,li));rec({li,type:'multi',list:s.list,vals});s.list.forEach((x,j)=>assign(x.L,vals[j],li))}
+  }else if(s.k==='print'){const vals=s.args.map(a=>ev(a,li));rec({li,type:'print',vals});out.push(vals.map(fmtOut).join(' '))}
+  else if(s.k==='for'){const a=ev(s.a,li),b=ev(s.b,li),st=ev(s.s,li);if(!(st>0))throw new PErr('「〜ずつ」には正の数を書きます。',li);
+   for(let x=a;s.dec?x>=b:x<=b;x=s.dec?x-st:x+st){rec({li,type:'for',v:s.v,val:x,first:x===a,b,dec:s.dec});V[s.v]=x;ver[s.v]=(ver[s.v]||0)+1;block(s.body)}
+   rec({li,type:'forend',v:s.v,b,dec:s.dec})}
+  else if(s.k==='while'){while(true){const c=!!ev(s.c,li);rec({li,type:'cond',c:s.c,val:c,loop:true});if(!c)break;block(s.body)}}
+  else if(s.k==='if'){for(let j=0;j<s.chain.length;j++){const ch=s.chain[j];
+    if(ch.c===null){rec({li:ch.li,type:'else'});block(ch.body);break}
+    const c=!!ev(ch.c,ch.li);rec({li:ch.li,type:'cond',c:ch.c,val:c,elif:j>0});if(c){block(ch.body);break}}}
+ }
+ block(prog);steps.push({li:-1,type:'end',...snap()});
+ return steps}
+
+// ================= 式の文字列 =================
+const SUBN=(n,v)=>`${n}<sub>${v||0}</sub>`;
+function show(e,mode,st){ // mode: undefined=そのまま, 'eye'=添え字, 'val'=値
+ const P={'または':1,'かつ':2,'==':4,'!=':4,'<':4,'<=':4,'>':4,'>=':4,'+':5,'-':5,'*':6,'/':6,'÷':6,'%':6,'**':7};
+ const opS={'*':mode?'×':'*','/':mode?'÷':'/','÷':'÷','%':'%','**':'^'};
+ const r=e=>{switch(e.k){
+  case 'num':return fmt(e.v);case 'str':return'"'+e.v+'"';case 'input':return'【外部からの入力】';
+  case 'var':if(mode==='eye')return SUBN(e.n,st.ver[e.n]);if(mode==='val')return(e.n in st.V&&!Array.isArray(st.V[e.n]))?fmt(st.V[e.n]):e.n;return e.n;
+  case 'par':return'('+r(e.a)+')';case 'neg':return'-'+r(e.a);case 'not':return r(e.a)+' でない';
+  case 'arr':return'['+e.items.map(r).join(', ')+']';
+  case 'idx':{if(mode==='val'){try{const a=evalPure(e,st);if(a!==undefined)return fmt(a)}catch(x){}}return r(e.a)+'['+r(e.i)+']'}
+  case 'call':{if(mode==='val'){try{const a=evalPure(e,st);if(a!==undefined)return fmt(a)}catch(x){}}return e.f+'('+e.args.map(r).join(', ')+')'}
+  case 'bin':return r(e.a)+' '+(opS[e.op]||e.op)+' '+r(e.b)}};
+ return r(e)}
+function evalPure(e,st){ // 表示用の簡易評価
+ const V=st.V;const f=e=>{switch(e.k){case 'num':case 'str':return e.v;case 'var':return V[e.n];case 'par':return f(e.a);case 'neg':return -f(e.a);
+  case 'idx':{const a=f(e.a),i=f(e.i);return Array.isArray(a)?a[i]:undefined}case 'call':{const a=e.args.map(f);if(e.f==='要素数')return a[0]?.length;if(e.f==='整数'||e.f==='切り捨て')return Math.floor(a[0]);return undefined}
+  case 'bin':{const a=f(e.a),b=f(e.b);switch(e.op){case '+':return a+b;case '-':return a-b;case '*':return a*b;case '/':return a/b;case '÷':return Math.floor(a/b);case '%':return((a%b)+b)%b;case '**':return a**b}return undefined}}return undefined};return f(e)}
+function lhsEye(L,st){if(L.k==='var')return SUBN(L.n,(st.ver[L.n]||0)+1);return show(L,'eye',st)}
+
+// ================= 画面 =================
+const K='ichigyou_maker_v1';
+let cfg={predict:true,eye:true,arrow:true};try{Object.assign(cfg,JSON.parse(localStorage.getItem(K+'_cfg')||'{}'))}catch(e){}
+let src='';try{src=localStorage.getItem(K+'_src')||''}catch(e){}
+let inputsTxt='';try{inputsTxt=localStorage.getItem(K+'_in')||'1234'}catch(e){}
+if(!src)src=SAMPLES['入れかえ（よくある落とし穴）'];
+let P=null,S=[],k=0,pend=false,asked=null,askCount={},rec={ok:0,all:0};
+const app=document.getElementById('app');
+const saveCfg=()=>{try{localStorage.setItem(K+'_cfg',JSON.stringify(cfg))}catch(e){}};
+function editor(err){
+ let h=`<div class="card"><div class="lab">見本から選ぶ</div><select onchange="pickSample(this.value)"><option value="">― 見本を選ぶ ―</option>${Object.keys(SAMPLES).map(n=>`<option>${n}</option>`).join('')}</select>
+ <div class="lab">プログラム（共通テスト用プログラム表記）</div><textarea id="src" spellcheck="false" autocapitalize="off" autocomplete="off">${src.replace(/</g,'&lt;')}</textarea>
+ <div class="ins"><button onclick="ins('｜ ')">｜</button><button onclick="ins('⎿ ')">⎿</button><button onclick="ins(' = ')">=</button><button onclick="ins(' % ')">%</button><button onclick="ins(' ÷ ')">÷</button><button onclick="ins('[')">[</button><button onclick="ins(']')">]</button></div>
+ <div id="inbox" style="display:none"><div class="lab">【外部からの入力】に使う値（カンマで区切って順に）</div><input type="text" id="inputs" value="${inputsTxt}"></div>
+ ${err?`<div class="err">⚠ ${err}</div>`:''}
+ <button class="big" onclick="go()">▶ 1行ずつ動かす</button>
+ <p class="note">問題集や過去問のプログラムを、そのまま貼りつけて使えます。空欄（ア・イ…）は、選んだ答えを入れてから動かしてください。答えが合っているか、動かして確かめられます。</p></div>`;
+ app.innerHTML=h;const ta=document.getElementById('src');ta.addEventListener('input',()=>{src=ta.value;try{localStorage.setItem(K+'_src',src)}catch(e){};chkIn()});chkIn();window.scrollTo(0,0);
+}
+function chkIn(){const b=document.getElementById('inbox');if(b)b.style.display=/【/.test(src)?'':'none'}
+function pickSample(n){if(!n)return;src=SAMPLES[n];try{localStorage.setItem(K+'_src',src)}catch(e){};editor()}
+function ins(t){const ta=document.getElementById('src');const a=ta.selectionStart,b=ta.selectionEnd;ta.value=ta.value.slice(0,a)+t+ta.value.slice(b);ta.selectionStart=ta.selectionEnd=a+t.length;ta.focus();src=ta.value;try{localStorage.setItem(K+'_src',src)}catch(e){}}
+function go(){
+ src=document.getElementById('src').value;const ie=document.getElementById('inputs');if(ie){inputsTxt=ie.value;try{localStorage.setItem(K+'_in',inputsTxt)}catch(e){}}
+ const inputs=inputsTxt.split(/[,，、\s]+/).filter(x=>x!=='').map(x=>isNaN(+x)?x:+x);
+ try{P=parseProgram(src);S=runAll(P.prog,inputs)}catch(e){if(e instanceof PErr){editor(`${e.ln>=0?(e.ln+1)+'行目：':''}${e.message}`)}else{editor('読み取れませんでした：'+e.message)}return}
+ k=0;pend=false;askCount={};rec={ok:0,all:0};
+ app.innerHTML=`<div id="st"></div>`;draw();window.scrollTo(0,0);
+}
+function lineNo(li){return li<0?-1:li}
+function eyeText(st){ // 次に実行する行の「数学の目」
+ const A=cfg.arrow?'←':'＝';
+ if(st.type==='asg')return`${lhsEye(st.L,st)} ${A} ${show(st.R,'eye',st)}`;
+ if(st.type==='multi')return st.list.map(x=>`${lhsEye(x.L,st)} ${A} ${show(x.R,'eye',st)}`).join('　');
+ if(st.type==='for')return`${SUBN(st.v,(st.ver[st.v]||0)+1)} ${A} ${fmt(st.val)}`;
+ if(st.type==='cond')return`${show(st.c,'eye',st)} は 真？偽？`;
+ if(st.type==='print')return'表示するだけ（箱の中身は変わらない）';
+ if(st.type==='forend')return`${st.v} が ${fmt(st.b)} まで終わった → くり返しの外へ`;
+ if(st.type==='else')return'ここまでの条件がすべて偽 → そうでなければ の中へ';
+ return''}
+function msgOf(st,nx){ // 実行したあとの説明
+ if(st.type==='asg'){const rv=show(st.R,'val',st);const plain=show(st.R);return`右側 ${plain} ${plain!==rv&&rv!==fmt(st.val)?'＝ '+rv+' ':''}${plain!==fmt(st.val)?'＝ '+fmt(st.val)+' ':''} を計算して、${st.name} に入れた。${st.tgt&&st.tgt in st.V?`前の中身 ${fmt(st.V[st.tgt])} は消えた。`:''}`}
+ if(st.type==='multi')return st.list.map((x,j)=>`${show(x.L)} に ${fmt(st.vals[j])}`).join('、')+' を入れた。';
+ if(st.type==='for')return`${st.v} に ${fmt(st.val)} を入れた。くり返しの中へ進む。`;
+ if(st.type==='forend')return`${st.v} が ${fmt(st.b)} まで終わったので、くり返しを終わる。`;
+ if(st.type==='cond'){const rv=show(st.c,'val',st);return`${show(st.c)}${rv!==show(st.c)?'（'+rv+'）':''} は <b>${st.val?'真':'偽'}</b>。${st.loop?(st.val?'くり返しの中へ。':'くり返しを終わる。'):(st.val?'中の行を実行する。':'中の行はとばす。')}`}
+ if(st.type==='else')return'そうでなければ の中を実行する。';
+ if(st.type==='print')return`${st.vals.map(fmtOut).join(' ')} を表示した。`;
+ return''}
+function logLine(st){const A=cfg.arrow?'←':'＝';
+ if(st.type==='asg'){const rv=show(st.R,'val',st);const eye=show(st.R,'eye',st);let s=`${lhsEye(st.L,st)} ${A} ${eye}`;if(eye.replace(/<[^>]+>/g,'')!==fmt(st.val))s+=` ＝ ${rv!==fmt(st.val)?rv+' ＝ ':''}${fmt(st.val)}`;return s}
+ if(st.type==='multi')return st.list.map((x,j)=>`${lhsEye(x.L,st)} ${A} ${fmt(st.vals[j])}`).join('，');
+ if(st.type==='for')return`${SUBN(st.v,(st.ver[st.v]||0)+1)} ${A} ${fmt(st.val)}`;
+ return null}
+function draw(){
+ const st=S[k],prev=k>0?S[k-1]:null,cur=st;
+ let h=`<div class="code">`+P.lines.map((l,j)=>`<div class="ln ${l.ln===st.li?'now':''}"><span class="ar">${l.ln===st.li?'▶':''}</span><span class="n">${j+1}</span><span>${esc(l.text)}</span></div>`).join('')+'</div>';
+ if(cfg.eye&&st.li>=0)h+=`<div class="eye"><small>👁 数学の目（次に実行する行）</small>${eyeText(st)}</div>`;
+ const V=cur.V,PV=prev?prev.V:{};
+ const scal=Object.keys(V).filter(n=>!Array.isArray(V[n])),arrs=Object.keys(V).filter(n=>Array.isArray(V[n]));
+ h+='<div class="lab">変数の箱</div><div class="vars">'+(scal.length?scal.map(n=>{const ch=prev&&JSON.stringify(PV[n])!==JSON.stringify(V[n]);return`<div class="box ${ch?'ch':''}"><div class="nm">${cfg.eye?SUBN(n,cur.ver[n]).replace('<sub>','<sub style="color:#ffd27a">'):n}</div><div class="vl">${esc(fmt(V[n]))}</div></div>`}).join(''):'<span class="note">（まだ箱はありません）</span>')+'</div>';
+ arrs.forEach(n=>{const a=V[n],pa=PV[n]||[];h+=`<div class="lab">配列 ${n}（下の数字が要素番号）</div><div class="arr">`+a.map((x,j)=>`<div class="cell ${prev&&Array.isArray(pa)&&JSON.stringify(pa[j])!==JSON.stringify(x)?'ch':''}"><div class="v">${esc(fmt(x))}</div><div class="ix">[${j}]</div></div>`).join('')+'</div>'});
+ h+=`<div class="lab">表示されたもの</div><div class="out">${cur.out.map(esc).join('\n')||' '}</div>`;
+ h+=`<div class="msg">💬 ${prev?msgOf(prev,cur):'オレンジの行が、次に実行する行です。「▶ 1行すすめる」を押そう。'}</div>`;
+ // 予想
+ const canAsk=cfg.predict&&(st.type==='asg'&&hasVar(st.R)||st.type==='cond')&&(askCount['s'+k]||(askCount[st.li]||0)<3);
+ if(st.type==='end'){h+=`<div class="msg" style="background:#e8f5e9">🏁 プログラムの終わりまで来ました。${rec.all?`予想は ${rec.ok}/${rec.all} 正解。`:''}</div><div class="ctl"><button class="bk" onclick="back()">◀ もどる</button><button class="bk" onclick="go2()">最初から</button></div>`}
+ else if(canAsk&&!pend){let q,opts;
+  if(st.type==='cond'){q='この条件は、真？ 偽？';asked={ans:st.val?'真':'偽'};opts=['真','偽']}
+  else{const ans=fmt(st.val);asked={ans};q=`この行を実行すると、<b>${esc(show(st.L))}</b> はいくつ（何）になる？`;
+   const cands=[];if(typeof st.val==='number'){const old=st.tgt&&st.tgt in st.V?st.V[st.tgt]:undefined;[old,st.val+1,st.val-1,st.val*2,st.val+2,st.val-2].forEach(c=>{if(c!==undefined&&typeof c==='number')cands.push(fmt(c))})}
+   else{Object.values(st.V).forEach(v=>{if(!Array.isArray(v))cands.push(fmt(v))})}
+   const w=[...new Set(cands)].filter(c=>c!==ans).slice(0,3);opts=shuffle([ans,...w])}
+  h+=`<div class="ask"><p>🤔 ${q}</p><div class="chs">${opts.map(o=>`<button onclick="pick(this)">${esc(o)}</button>`).join('')}</div></div><div class="ctl"><button class="bk" onclick="back()" ${k?'':'disabled'}>◀ もどる</button></div>`}
+ else h+=`<div class="ctl"><button class="bk" onclick="back()" ${k?'':'disabled'}>◀ もどる</button><button class="go" onclick="step()">▶ 1行すすめる</button></div>`;
+ h+=`<div class="togs"><label><input type="checkbox" ${cfg.predict?'checked':''} onchange="cfg.predict=this.checked;saveCfg();draw()">予想しながら進める</label><label><input type="checkbox" ${cfg.eye?'checked':''} onchange="cfg.eye=this.checked;saveCfg();draw()">数学の目</label><span>代入の記号 <span class="seg"><button class="${cfg.arrow?'on':''}" onclick="cfg.arrow=true;saveCfg();draw()">←</button><button class="${cfg.arrow?'':'on'}" onclick="cfg.arrow=false;saveCfg();draw()">＝</button></span></span></div>`;
+ // 式の記録
+ const logs=[];for(let j=0;j<k;j++){const l=logLine(S[j]);if(l)logs.push(l)}
+ if(logs.length)h+=`<div class="lab">📐 式の記録（実行した代入を、数学の式で）</div><div class="scroll log" id="logbox">${logs.map((l,j)=>`<div class="${j===logs.length-1&&prev&&logLine(prev)?'last':''}">${l}</div>`).join('')}</div>`;
+ // トレース表
+ const rows=[];let names=[];for(let j=0;j<k;j++){const t=S[j];if(['asg','multi','for'].includes(t.type)){const after=S[j+1].V;Object.keys(after).forEach(n=>{if(!Array.isArray(after[n])&&!names.includes(n))names.push(n)});rows.push({after,before:t.V})}}
+ if(rows.length)h+=`<div class="lab">📋 トレース表</div><div class="scroll" id="trbox"><table class="tr"><tr><th>回</th>${names.map(n=>`<th>${n}</th>`).join('')}</tr>${rows.map((r,j)=>`<tr><td>${j+1}</td>${names.map(n=>`<td class="${JSON.stringify(r.after[n])!==JSON.stringify(r.before[n])?'ch':''}">${n in r.after?esc(fmt(r.after[n])):''}</td>`).join('')}</tr>`).join('')}</table></div>`;
+ h+=`<button class="big sec" onclick="editor()">✏️ プログラムを書きかえる</button>`;
+ document.getElementById('st').innerHTML=h;
+ ['logbox','trbox'].forEach(id=>{const b=document.getElementById(id);if(b)b.scrollTop=b.scrollHeight});
+}
+function hasVar(e){if(!e)return false;if(e.k==='var')return true;return['a','b','i'].some(x=>e[x]&&hasVar(e[x]))||(e.args||e.items||[]).some(hasVar)}
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function pick(btn){const st=S[k];const o=btn.textContent;
+ if(!askCount['s'+k]){askCount['s'+k]=1;askCount[st.li]=(askCount[st.li]||0)+1;rec.all++;if(o===asked.ans)rec.ok++}
+ btn.parentNode.querySelectorAll('button').forEach(b=>{b.disabled=true;if(b.textContent===asked.ans)b.classList.add('ok')});if(o!==asked.ans)btn.classList.add('ng');
+ setTimeout(()=>{pend=true;step()},o===asked.ans?550:1300)}
+function step(){k=Math.min(S.length-1,k+1);pend=false;draw()}
+function back(){if(k>0){k--;pend=true;draw()}}
+function go2(){k=0;pend=false;askCount={};rec={ok:0,all:0};draw();window.scrollTo(0,0)}
+function help(on){document.getElementById('help').classList.toggle('on',!!on)}
+editor();
+</script></body></html>

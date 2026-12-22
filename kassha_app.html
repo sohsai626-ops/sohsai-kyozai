@@ -52,6 +52,9 @@ summary{font-weight:700;color:#2d4e7e}
 /* iPad・パソコンでは中央に、ほどよい幅で表示 */
 .tabs,.page{max-width:560px;margin-left:auto;margin-right:auto}
 @media (min-width:700px){header>*{max-width:560px}header{justify-content:center;gap:24px}}
+
+/* iPadを横にしたときは、滑車の図を画面の高さに合わせる */
+@media (orientation:landscape) and (min-width:700px){#sv{height:calc(100vh - 230px);min-height:340px;width:auto;max-width:100%;margin:0 auto}}
 </style>
 </head>
 <body>

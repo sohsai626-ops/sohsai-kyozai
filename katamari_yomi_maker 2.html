@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>かたまり読みメーカー｜英文を意味のかたまりで前から読む</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:#f1f4f9;color:#1d2b44}
+header{background:#253f73;color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0}header .sub{font-size:11.5px;opacity:.85}
+.hb{background:#fff;color:#253f73;border:none;border-radius:50%;width:32px;height:32px;font-size:19px;font-weight:800}
+main{max-width:620px;margin:0 auto;padding:8px 10px 40px}
+.card{background:#fff;border-radius:14px;padding:12px;margin:10px 0;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.intro{background:#fff8e1;line-height:1.75;font-size:15px}
+.ptitle{font-weight:800;font-size:17px}
+.lab{font-size:13px;font-weight:800;color:#5a6b85;margin:6px 0 4px}
+.note{font-size:13px;color:#5a6b85;line-height:1.6}
+input[type=text],textarea,select{width:100%;font-size:16px;border:2px solid #c9d6ea;border-radius:10px;padding:8px;font-family:inherit;background:#fff}
+textarea{min-height:150px;line-height:1.6}
+.big{width:100%;border:none;border-radius:12px;padding:14px;font-size:17px;font-weight:800;background:#e8590c;color:#fff;margin-top:10px}
+.big.sec{background:#d5dde9;color:#1d2b44}
+.row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.row button{flex:1;border:2px solid #253f73;background:#fff;color:#253f73;border-radius:12px;padding:10px 6px;font-size:15px;font-weight:800}
+.row button.go{background:#e8590c;border-color:#e8590c;color:#fff}
+.row.sm button{padding:7px 4px;font-size:13.5px}.row button.pk{background:#253f73;color:#fff}
+.words{display:flex;flex-wrap:wrap;align-items:center;row-gap:8px;line-height:1;font-size:17px;margin-top:4px}
+.words.wbig{font-size:20px}
+.wd{padding:4px 1px;font-family:Georgia,"Times New Roman",serif}
+.wd.ws{background:#dbe8ff;border-bottom:3px solid #1e6fd9}.wd.wv{background:#ffe0e0;border-bottom:3px solid #d32f2f}
+.gap{border:none;background:none;color:#b7c3d6;font-size:17px;padding:6px 5px;margin:0 1px;min-width:22px;font-weight:800}
+.words.wbig .gap{font-size:22px;min-width:26px}
+.gap.on{color:#d9480f}.gap.ok{color:#2e7d32}.gap.miss{color:#f59f00;text-decoration:none;outline:2px dashed #f59f00;border-radius:6px}.gap.extra{color:#adb5bd;text-decoration:line-through}
+.lg{font-weight:900;padding:0 2px}.lg.ok{color:#2e7d32}.lg.miss{color:#f59f00}.lg.extra{color:#adb5bd;text-decoration:line-through}
+.crow{border-top:1px dashed #dde4ef;padding:8px 0;display:grid;gap:5px}
+.cen{font-family:Georgia,serif;font-size:17px;border-left:6px solid #999;padding-left:8px}
+.full{margin-top:8px}
+.prog{display:flex;gap:3px;margin:6px 0}.prog i{flex:1;height:6px;border-radius:3px;background:#dde4ef}.prog i.on{background:#7cb342}.prog i.now{background:#f9a825}
+.steps{display:flex;gap:4px;flex-wrap:wrap;font-size:12px;font-weight:800}.steps span{padding:3px 7px;border-radius:10px;background:#eef2f7;color:#8a97ab}.steps .now{background:#e8590c;color:#fff}.steps .done{background:#dcedc8;color:#33691e}
+.qt{font-weight:800;font-size:16.5px;line-height:1.6;margin-bottom:6px}
+.chunks,.chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px 4px;margin:8px 0}
+.ck{font-family:Georgia,serif;font-size:18px;border:2px solid #c9d6ea;border-radius:10px;padding:5px 8px;background:#fff;display:inline-flex;flex-direction:column;align-items:flex-start}
+.ck small{font-family:-apple-system,"Hiragino Sans",sans-serif;font-size:12.5px;font-weight:800;margin-top:2px}
+.ck small.jp{color:#1d2b44;font-size:14px;font-weight:700}
+.ck.rowck{flex-direction:row;flex-wrap:wrap;gap:2px 5px}
+.ck.cur{border-color:#e8590c;background:#fff4e6;box-shadow:0 0 0 3px rgba(232,89,12,.2)}
+.sl{color:#d9480f;font-weight:900;font-size:18px}.plus{color:#8a97ab;font-weight:900}
+.tw{cursor:pointer;padding:2px 1px;border-radius:4px}.tw.ws{background:#dbe8ff;color:#1e6fd9;font-weight:800}.tw.wv{background:#ffe0e0;color:#d32f2f;font-weight:800}
+.chs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.chs.one{grid-template-columns:1fr}
+.chs button{border:2px solid #253f73;background:#fff;border-radius:12px;padding:12px 6px;font-size:16px;font-weight:800;color:#1d2b44}
+.chs button.ng{background:#ffcdd2;border-color:#c62828}
+.fb{margin-top:8px;padding:8px 10px;border-radius:10px;font-size:15.5px;line-height:1.7;background:#eef3fa}
+.fb.ok{background:#e8f5e9}.fb.ng{background:#fff3e0}
+.rec{background:#eef3fa;border-radius:12px;padding:10px;font-size:15px;line-height:1.8}
+.copy{margin-top:8px;border:none;background:#06c755;color:#fff;border-radius:10px;padding:10px 14px;font-size:15px;font-weight:700}
+details summary{font-weight:800;color:#253f73}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;padding:18px}.modal.on{display:flex;align-items:center}
+.modal .in{background:#fff;border-radius:14px;padding:14px 16px;max-height:86vh;overflow:auto;width:100%;font-size:15px;line-height:1.75}
+</style></head><body>
+<header><div onclick="titleTap()"><h1>かたまり読みメーカー</h1><div class="sub">英文を、意味のかたまりで前から読む</div></div><button class="hb" onclick="help(1)">？</button></header>
+<main id="app"></main>
+<div class="modal" id="help"><div class="in"><h3 style="margin-top:0;color:#253f73">使い方</h3>
+<b>生徒の練習（4段階）</b><br>
+① <b>スラッシュ</b>：単語のすき間をタップして ／ を入れ、先生の区切りとくらべます。<br>
+② <b>主語と動詞</b>：文の骨組みになる主語（中心の1語）と動詞をタップします。<br>
+③ <b>どんな？何を？</b>：それぞれのかたまりが「いつ？」「どんな〜？」「何を？」など、どんな問いに答えているかを選びます。<br>
+④ <b>前から意味</b>：かたまりの意味を、前から順にとっていきます（返り読みしない）。<br>
+最後に記録が出て、「先生に送る文をコピー」でLINEに送れます。途中でやめても、次は続きから始まります。<br><br>
+<b>先生の準備</b><br>
+・「新しい英文を入れる」に英文を貼ると、4つの決まりで自動でスラッシュが入ります。<br>
+・「直す」で、すき間の ｜ をタップしてスラッシュを直し、かたまりの役割・訳を入れます。<br>
+・訳を手で入れる代わりに、「Claudeに頼む文をコピー」→ Claudeに送る → 返ってきた答えを「Claudeの答えを貼る」で取りこめます。<br>
+・「生徒用」で、英文入りのファイルを保存できます。そのファイルを生徒に送ると、生徒は練習だけができます。
+<button class="big sec" onclick="help(0)">とじる</button></div></div>
+<script id="embedded" type="application/json">null</script>
+<script>
+const SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+// ===== かたまり読み：自動区切り（先生の4つの決まり） =====
+// ①前置詞のかたまりの前 ②接続詞・関係詞の前 ③長い主語と動詞の間 ④to不定詞・分詞の前
+const L_=s=>s.toLowerCase().replace(/^[^a-z0-9']+|[^a-z0-9']+$/g,'');
+const SET=s=>new Set(s.split(/\s+/));
+const PREP=SET('in on at for with from to about by during after before since until into through without under over among between near around across along behind beside against toward towards like inside outside onto than');
+const SUBCONJ=SET('because when if though although while since until unless whether once');
+const REL=SET('who whom whose which that where');
+const WH=SET('what how why where when whether if who which');
+const COORD=SET('and but or so');
+const DET=SET('the a an my your his her its our their this that these those some any every each no many much more most few several all both another other such');
+const PRON_S=SET('i you he she we they it there this that people everyone someone nobody');
+const BE=SET('be am is are was were been being');
+const MODAL=SET("can could will would shall should may might must do does did don't doesn't didn't can't won't isn't aren't wasn't weren't haven't hasn't");
+const HAVE=SET('have has had');
+const ING_TAKERS=SET('enjoy enjoys enjoyed finish finished stop stopped like likes liked love loves loved start started began begin keep kept mind minded go went goes am is are was were be been');
+const THAT_VERBS=SET('think thinks thought know knows knew say says said hope hopes hoped believe believes believed feel feels felt find finds found show shows showed learn learned learnt hear heard tell told see saw understand understood realize realized remember remembered forget forgot mean means meant notice noticed decide decided agree agreed wonder wondered ask asked');
+const NO_SPLIT_BEFORE=new Set(['have to','has to','had to','used to','going to','ought to','able to','look at','listen to','look for','wait for','depend on','belong to','arrive at','arrive in','take care','because of','according to','in front','instead of','such as','thanks to','up to','next to','close to','far from','due to','as well','get to','talk to','talk with','speak to','go to bed','think about','talk about','worry about','care about','hear about','learn about','know about','be good at','good at','interested in','afraid of','proud of','full of','famous for','different from','kind of','a lot of','lots of','one of','some of','most of','many of','all of','each of','part of','because']);
+const TIME=SET('sunday monday tuesday wednesday thursday friday saturday morning afternoon evening night nights day days week weeks month months year years today yesterday tomorrow o\'clock ago every last next summer winter spring fall autumn january february march april may june july august september october november december time times weekend weekends then noon midnight hour hours minute minutes moment childhood future past century school-days vacation holiday holidays');
+const TIME_PREP=SET('during since until before after');
+const PLACE_PREP=SET('in at on to from near around into under over across along through behind beside inside outside onto toward towards');
+const HOW_PREP=SET('with by like without');
+// 動詞の形（よく出る動詞＋不規則変化）
+const VBASE=('accept add agree allow answer appear arrive ask become begin believe belong borrow break bring build buy call carry catch change choose clean climb close collect come cook count cover cry cut dance decide destroy die discover do draw dream drink drive drop eat encourage end enjoy enter explain fall feel fight fill find finish fly follow forget get give go grow happen hate have hear help hide hit hold hope hurt imagine improve increase introduce invent invite join jump keep kill know laugh learn leave lend let lie like listen live look lose love make marry mean meet miss move need notice open order paint pass pay pick plan plant play practice prepare protect pull push put rain reach read realize receive remember repeat reply return ride ring rise run save say see sell send set share shine shoot show sing sit sleep smell smile solve speak spend stand start stay stop study support swim take talk teach tell thank think throw touch travel try turn understand use visit wait wake walk want wash watch wear win wish work worry write produce reduce provide create develop protect continue share respect save waste recycle communicate express spread exist affect cause damage contain depend describe discuss experience face fix gather guess include influence kick knock lift manage mind offer own perform prefer prevent promise raise recommend relax remain remove report request rescue research search seem serve shout sound suggest surprise survive treat trust vote warn welcome wonder').split(/\s+/);
+const IRR={be:'was were been',begin:'began begun',break:'broke broken',bring:'brought',build:'built',buy:'bought',catch:'caught',choose:'chose chosen',come:'came',cut:'cut',do:'did done does',draw:'drew drawn',drink:'drank drunk',drive:'drove driven',eat:'ate eaten',fall:'fell fallen',feel:'felt',fight:'fought',find:'found',fly:'flew flown flies',forget:'forgot forgotten',get:'got gotten',give:'gave given',go:'went gone goes',grow:'grew grown',have:'had has',hear:'heard',hide:'hid hidden',hit:'hit',hold:'held',hurt:'hurt',keep:'kept',know:'knew known',leave:'left',lend:'lent',let:'let',lie:'lay lain lies',lose:'lost',make:'made',mean:'meant',meet:'met',pay:'paid',put:'put',read:'read',ride:'rode ridden',ring:'rang rung',rise:'rose risen',run:'ran',say:'said',see:'saw seen',sell:'sold',send:'sent',set:'set',shine:'shone',shoot:'shot',show:'shown',sing:'sang sung',sit:'sat',sleep:'slept',speak:'spoke spoken',spend:'spent',spread:'spread',stand:'stood',swim:'swam swum',take:'took taken',teach:'taught',tell:'told',think:'thought',throw:'threw thrown',understand:'understood',wake:'woke woken',wear:'wore worn',win:'won',write:'wrote written',become:'became',try:'tried tries',study:'studied studies',carry:'carried carries',cry:'cried cries',worry:'worried worries',marry:'married',reply:'replied',stop:'stopped stopping',plan:'planned planning',drop:'dropped dropping',swim2:''};
+const VFORM=new Map(); // 形 → 'fin' | 'ing' | 'base'
+function addForm(f,k){if(f&&!VFORM.has(f))VFORM.set(f,k)}
+VBASE.forEach(b=>{addForm(b,'base');
+ const s=/(s|sh|ch|x|o)$/.test(b)?b+'es':/[^aeiou]y$/.test(b)?b.slice(0,-1)+'ies':b+'s';addForm(s,'fin');
+ const ed=/e$/.test(b)?b+'d':/[^aeiou]y$/.test(b)?b.slice(0,-1)+'ied':b+'ed';addForm(ed,'fin');
+ const ing=/ie$/.test(b)?b.slice(0,-2)+'ying':/[^e]e$/.test(b)?b.slice(0,-1)+'ing':b+'ing';VFORM.set(ing,'ing')});
+Object.entries(IRR).forEach(([b,f])=>f.split(/\s+/).forEach(x=>{if(!x)return;if(/ing$/.test(x))VFORM.set(x,'ing');else VFORM.set(x,'fin')}));
+['running','swimming','getting','sitting','putting','cutting','beginning','shopping','stopping','planning','dropping','winning','hitting','making','taking','coming','writing','living','having','giving','using','being','lying','dying'].forEach(x=>VFORM.set(x,'ing'));
+function isFinite(ws,i){const w=L_(ws[i]);const p=i>0?L_(ws[i-1]):'';
+ if(BE.has(w)&&w!=='be'&&w!=='been'&&w!=='being')return true;
+ if(MODAL.has(w)||HAVE.has(w))return!DET.has(p);
+ const k=VFORM.get(w);if(!k||k==='ing')return false;
+ if(p==='to'||DET.has(p)||PREP.has(p)&&p!=='to')return false;
+ if(MODAL.has(p))return true;
+ return true}
+function isVerbish(ws,i){const w=L_(ws[i]);return isFinite(ws,i)||VFORM.get(w)==='ing'}
+const endsComma=w=>/[,;:]$/.test(w);
+const keepPair=(a,b)=>NO_SPLIT_BEFORE.has(L_(a)+' '+L_(b));
+function splitSentences(text){
+ const t=text.replace(/\s+/g,' ').trim();if(!t)return[];
+ const out=[];let cur='';const toks=t.split(' ');
+ toks.forEach((tk,i)=>{cur+=(cur?' ':'')+tk;const nx=toks[i+1];
+  if(/[.!?]["”’)]?$/.test(tk)&&!/^(Mr|Mrs|Ms|Dr|St|No|etc|e\.g|i\.e)\.$/i.test(tk)&&(!nx||/^["“(]?[A-Z0-9]/.test(nx))){out.push(cur);cur=''}});
+ if(cur)out.push(cur);return out}
+function autoChunk(sentence){
+ const w=sentence.split(' ').filter(Boolean);const n=w.length;
+ const cut=new Array(n).fill(false);
+ const lw=w.map(L_);
+ for(let i=1;i<n;i++){
+  const x=lw[i],p=lw[i-1],prevRaw=w[i-1];
+  if(endsComma(prevRaw)){cut[i]=true;continue}
+  if(keepPair(w[i-1],w[i]))continue;
+  if(i>=2&&NO_SPLIT_BEFORE.has(lw[i-2]+' '+p+' '+x))continue;
+  if(x==='of')continue;
+  if(x==='to'){cut[i]=!(BE.has(p)&&false);continue}
+  if(PREP.has(x)){if(p==='than'||x==='than'&&false)continue;cut[i]=true;continue}
+  if(SUBCONJ.has(x)){cut[i]=true;continue}
+  if(x==='that'){if(DET.has(lw[i+1]||'')||p==='so'||p==='such'){} if(!(lw[i+1]&&(VFORM.get(lw[i+1])==='fin'||BE.has(lw[i+1])))||THAT_VERBS.has(p)||true){cut[i]=!(DET.has(p));}continue}
+  if(REL.has(x)||WH.has(x)){if(i>0&&!(x==='which'&&DET.has(p)))cut[i]=true;continue}
+  if(x==='but'){cut[i]=true;continue}
+  if(x==='and'&&lw[i+1]&&(VFORM.get(lw[i+1])==='base'||VFORM.get(lw[i+1])==='fin')&&!DET.has(p)){cut[i]=true;continue}
+  if((x==='and'||x==='or'||x==='so')&&(PRON_S.has(lw[i+1]||'')||DET.has(lw[i+1]||'')&&findVerbAhead(w,i+2))){cut[i]=true;continue}
+  if(VFORM.get(x)==='ing'&&!BE.has(p)&&!ING_TAKERS.has(p)&&!PREP.has(p)&&!DET.has(p)&&p!=='and'&&p!=='or'){cut[i]=true;continue}
+ }
+ // 主語と動詞
+ const res={w,cut,role:{},s:-1,v:-1};
+ analyze(res);
+ return res}
+function findVerbAhead(w,i){for(let k=i;k<Math.min(w.length,i+4);k++)if(isFinite(w,k))return true;return false}
+function chunksOf(cut){const r=[];let a=0;for(let i=1;i<=cut.length;i++){if(i===cut.length||cut[i]){r.push([a,i]);a=i}}return r}
+function guessM(w,a,b){const f=L_(w[a]);const words=w.slice(a,b).map(L_);
+ if(SUBCONJ.has(f)){if(['because','since'].includes(f))return'M:なぜ';if(['if','unless'].includes(f))return'M:もし';if(['when','while','until','once','before','after'].includes(f))return'M:いつ';return'M:ほか'}
+ if(f==='to'){const nx=L_(w[a+1]||'');const pv=L_(w[a-1]||'');if(/^(surprised|glad|happy|sad|sorry|excited|pleased|shocked|disappointed)$/.test(pv))return'M:なぜ';if(VFORM.get(nx)==='base'||nx==='be')return'M:ため';}
+ if(TIME_PREP.has(f))return'M:いつ';
+ if(words.some(x=>TIME.has(x))&&(PREP.has(f)||DET.has(f)||TIME.has(f)))return'M:いつ';
+ if(TIME.has(f)||f==='every'||f==='last'||f==='next')return'M:いつ';
+ if(HOW_PREP.has(f))return'M:どのように';
+ if(PLACE_PREP.has(f))return'M:どこ';
+ if(REL.has(f)||VFORM.get(f)==='ing'||f==='about'||f==='of')return'M:どんな';
+ if(f==='for')return'M:ほか';
+ return'M:ほか'}
+function analyze(r){
+ const w=r.w;let ch=chunksOf(r.cut);
+ let main=false,subj=false;r.role={};r.s=-1;r.v=-1;
+ for(let ci=0;ci<ch.length;ci++){let[a,b]=ch[ci];const f=L_(w[a]);
+  let start=a;
+  // and/but + 主語 → 新しい節
+  if(f==='and'&&ci>0&&main&&VFORM.has(L_(w[a+1]||''))&&!PRON_S.has(L_(w[a+1]||''))){r.role[a]='V';continue}
+  if(COORD.has(f)&&ci>0&&main){start=a+1;main=false;subj=false}
+  const g=L_(w[start]||'');
+  if(!main){
+   if(!subj&&endsComma(w[b-1])&&!hasFinite(w,start,b)&&(PREP.has(g)||TIME.has(g)||['every','last','next','this','one','yesterday','today','however','also','first','finally','then','now','so'].includes(g)||/ly$/.test(g)||VFORM.get(g)==='ing')){r.role[a]=guessM(w,start,b);continue}
+   if(SUBCONJ.has(g)&&!subj||(g==='to'||PREP.has(g))&&!subj||VFORM.get(g)==='ing'&&!subj&&start===0){r.role[a]=guessM(w,start,b);continue}
+   if(!subj&&!(REL.has(g)&&start>0)){ // 主語のかたまり
+    subj=true;let vk=-1;for(let k=start+ (PRON_S.has(g)?1:0);k<b;k++){if(k>start&&isFinite(w,k)){vk=k;break}}
+    if(vk>0){const slen=vk-start;
+     if(slen>=4){r.cut[vk]=true;r.role[a]='S';r.s=headOf(w,start,vk);r.v=vk;main=true;ch=chunksOf(r.cut);r.role[vk]='V';ci=ch.findIndex(c=>c[0]===vk);continue}
+     r.role[a]='SV';r.s=headOf(w,start,vk);r.v=vk;main=true;continue}
+    r.role[a]='S';r.s=headOf(w,start,b);continue}
+   if(subj&&isFinite(w,start)){r.role[a]='V';r.v=start;main=true;continue}
+   if(subj){ // 主語のあとの修飾 → 中の動詞で切る
+    let skip=REL.has(g)||VFORM.get(g)==='ing'?1:0;let seenV=false,vk=-1;
+    for(let k=start+1;k<b;k++){if(isFinite(w,k)){if(REL.has(g)&&!seenV&&!(g==='that'&&false)){seenV=true;continue}vk=k;break}}
+    if(vk>0&&!(REL.has(g)&&!seenV)){r.cut[vk]=true;r.role[a]=REL.has(g)?'M:どんな':guessM(w,start,vk);r.v=vk;r.role[vk]='V';main=true;ch=chunksOf(r.cut);ci=ch.findIndex(c=>c[0]===vk);continue}
+    r.role[a]=REL.has(g)?'M:どんな':guessM(w,start,b);continue}
+  } else {
+   if(r.role[a]==='V')continue;
+   if(f==='and'&&VFORM.has(L_(w[a+1]||''))){r.role[a]='V';continue}
+   if(g==='that'||WH.has(g)&&ci>0&&THAT_VERBS.has(L_(w[a-1]))){r.role[a]=THAT_VERBS.has(L_(w[a-1]))?'O':'M:どんな';continue}
+   if(g==='to'&&ci>0){const prevVerb=L_(w[a-1]);if(/^(want|wants|wanted|decided|decide|hope|hoped|try|tried|tries|began|begin|started|start|like|liked|love|loved|need|needed|plan|planned|promised|learned)$/.test(prevVerb)){r.role[a]='O';continue}}
+   r.role[a]=guessM(w,start,b)}
+ }
+ // 役割のないかたまりを埋める
+ chunksOf(r.cut).forEach(([a])=>{if(!r.role[a])r.role[a]='M:ほか'});
+ if(r.v<0){for(let k=0;k<w.length;k++)if(isFinite(w,k)){r.v=k;break}}
+}
+const ADV=SET('often always usually sometimes never also really just still already even only soon finally first then not');
+function hasFinite(w,a,b){for(let k=a;k<b;k++)if(isFinite(w,k))return true;return false}
+function verbGroup(w,v){const g=[];if(v<0)return g;for(let k=v;k<w.length;k++){const x=L_(w[k]);if(k===v||MODAL.has(x)||BE.has(x)||HAVE.has(x)||ADV.has(x)||VFORM.has(x)&&VFORM.get(x)!=='base'||VFORM.get(x)==='base'&&MODAL.has(L_(w[k-1]))||VFORM.get(x)==='base'&&ADV.has(L_(w[k-1]))||x==='to'&&HAVE.has(L_(w[k-1]))){g.push(k);if(/[,.!?;:]$/.test(w[k]))break}else break}return g}
+function headOf(w,a,b){ // 主語の中心の語：前置詞・関係詞の前の最後の語
+ let e=b;for(let k=a+1;k<b;k++){const x=L_(w[k]);if(PREP.has(x)||REL.has(x)||x==='of'){e=k;break}}
+ let h=Math.max(a,e-1);while(h>a&&(ADV.has(L_(w[h]))||/ly$/.test(L_(w[h]))))h--;return h}
+
+
+// ================= 役割 =================
+const ROLES={
+ 'S':{n:'主語',q:'だれが？何が？',c:'#1e6fd9'},
+ 'V':{n:'動詞',q:'どうする？どうだ？',c:'#d32f2f'},
+ 'SV':{n:'主語＋動詞',q:'だれが どうする？',c:'#7b1fa2'},
+ 'O':{n:'目的語',q:'何を？だれに？',c:'#2e7d32'},
+ 'C':{n:'補語',q:'どんな状態？何だ？',c:'#00838f'},
+ 'M:どんな':{n:'修飾（名詞の説明）',q:'どんな〜？',c:'#ef6c00'},
+ 'M:いつ':{n:'修飾（時）',q:'いつ？',c:'#8d6e63'},
+ 'M:どこ':{n:'修飾（場所）',q:'どこで？どこへ？',c:'#6d4c41'},
+ 'M:なぜ':{n:'修飾（理由・原因）',q:'なぜ？',c:'#c2185b'},
+ 'M:ため':{n:'修飾（目的）',q:'何のために？',c:'#ad1457'},
+ 'M:どのように':{n:'修飾（方法・様子）',q:'どのように？だれと？',c:'#5d4037'},
+ 'M:もし':{n:'修飾（条件）',q:'もし〜なら？',c:'#455a64'},
+ 'M:ほか':{n:'修飾（その他）',q:'ほかの説明',c:'#757575'}};
+const RKEYS=Object.keys(ROLES);
+function normRole(x){x=(x||'').trim().replace(/[（(]/g,':').replace(/[）)]/g,'').replace(/：/g,':').replace(/\s/g,'');
+ if(ROLES[x])return x;const u=x.toUpperCase();
+ if(u==='S'||/^主語$/.test(x))return'S';if(u==='V'||/^動詞$/.test(x))return'V';if(u==='SV'||/主語.*動詞/.test(x))return'SV';if(u==='O'||/目的/.test(x)&&!/ため/.test(x))return'O';if(u==='C'||/補語/.test(x))return'C';
+ for(const k of RKEYS)if(k.startsWith('M:')&&x.includes(k.slice(2)))return k;
+ if(/理由|原因/.test(x))return'M:なぜ';if(/時/.test(x))return'M:いつ';if(/場所/.test(x))return'M:どこ';if(/方法|様子|手段/.test(x))return'M:どのように';if(/条件/.test(x))return'M:もし';if(/名詞|説明/.test(x))return'M:どんな';
+ return'M:ほか'}
+
+// ================= データ =================
+const K='katamari_v1';
+let DB={list:[]};
+const EMB=JSON.parse(document.getElementById('embedded').textContent||'null');
+const LOCKED=!!(EMB&&EMB.lock);
+try{const s=localStorage.getItem(K);if(s)DB=JSON.parse(s)}catch(e){}
+if(EMB){const ex=DB.list.find(p=>p.id===EMB.p.id);if(ex)Object.assign(ex,{...EMB.p,rec:ex.rec});else DB.list.unshift(EMB.p)}
+function save(){try{localStorage.setItem(K,JSON.stringify(DB))}catch(e){}}
+const uid=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function makeSent(text){const r=autoChunk(text);return{w:r.w,cut:r.cut,role:r.role,tr:{},s:r.s,v:r.v,full:''}}
+function newPassage(title,text){return{id:uid(),title:title||'英文',sents:splitSentences(text).map(makeSent),rec:null}}
+function chunks(s){return chunksOf(s.cut)}
+function ctext(s,a,b){return s.w.slice(a,b).join(' ')}
+// ================= 見本 =================
+const SAMPLE_TXT=`The ^boy | S | その少年は
+who lives next door | M:どんな | 隣に住んでいる
+^plays soccer | V | サッカーをする
+every Sunday. | M:いつ | 毎週日曜日に
+= 隣に住んでいる少年は、毎週日曜日にサッカーをします。
+
+His ^name ^is Ken. | SV | 彼の名前はケンだ
+= 彼の名前はケンです。
+
+Last month, | M:いつ | 先月
+^he ^joined a team | SV | 彼はチームに入った
+in our town. | M:どこ | 私たちの町の
+= 先月、彼は私たちの町のチームに入りました。
+
+The ^girl | S | その女の子は
+talking | M:どんな | 話している
+with my mother | M:どのように | 私の母と
+^is my sister. | V | 私の姉だ
+= 私の母と話している女の子は、私の姉です。
+
+^He ^wants | SV | 彼は望んでいる
+to be a professional player | O | プロの選手になることを
+in the future. | M:いつ | 将来
+= 彼は将来、プロの選手になりたいと思っています。
+
+When I was a child, | M:いつ | 私が子どものころ
+^I often ^played | SV | 私はよく遊んだ
+with him | M:どのように | 彼と
+in the park | M:どこ | 公園で
+near my house. | M:どこ | 私の家の近くの
+= 私が子どものころ、よく彼と、家の近くの公園で遊びました。`;
+function parseImport(txt,title){
+ const sents=[];let cur=null;
+ const flush=()=>{if(cur&&cur.w.length)sents.push(cur);cur=null};
+ txt.replace(/\r/g,'').split('\n').forEach(line=>{const L=line.trim();
+  if(!L){flush();return}
+  if(/^[=＝]/.test(L)){if(!cur)cur={w:[],cut:[],role:{},tr:{},s:-1,v:-1,full:'',_m:[]};cur.full=L.replace(/^[=＝]\s*/,'');return}
+  const parts=L.split(/\s*[|｜]\s*/);
+  if(!cur)cur={w:[],cut:[],role:{},tr:{},s:-1,v:-1,full:'',_m:[]};
+  const start=cur.w.length;
+  parts[0].split(/\s+/).filter(Boolean).forEach(tk=>{let t=tk;if(t.startsWith('^')){t=t.slice(1);cur._m.push(cur.w.length)}cur.w.push(t);cur.cut.push(cur.w.length-1===start&&start>0)});
+  cur.role[start]=normRole(parts[1]);if(parts[2])cur.tr[start]=parts[2];
+ });flush();
+ sents.forEach(s=>{s.s=s._m[0]??-1;s.v=s._m[1]??-1;delete s._m;if(s.s<0||s.v<0){const r={w:s.w,cut:[...s.cut],role:{},s:-1,v:-1};analyze(r);if(s.s<0)s.s=r.s;if(s.v<0)s.v=r.v}});
+ return sents}
+function exportText(p){return p.sents.map(s=>{const ch=chunks(s);return ch.map(([a,b])=>{const ws=s.w.slice(a,b).map((x,k)=>(a+k===s.s||a+k===s.v?'^':'')+x).join(' ');return`${ws} | ${s.role[a]||'M:ほか'} | ${s.tr[a]||''}`}).join('\n')+(s.full?`\n= ${s.full}`:'')}).join('\n\n')}
+if(!DB.list.length&&!EMB){const p={id:'sample',title:'見本：Ken and soccer',sents:parseImport(SAMPLE_TXT),rec:null};DB.list.push(p);save()}
+
+// ================= 画面 =================
+const app=document.getElementById('app');
+const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+let P=null;
+function home(){P=null;
+ let h='';
+ if(!LOCKED)h+=`<div class="card intro">英文を入れると、<b>先生の4つの決まり</b>（前置詞のかたまりの前／接続詞・関係詞の前／長い主語と動詞の間／to不定詞・分詞の前）で自動でスラッシュを入れます。区切りは先生がタップで直せます。<br>生徒は <b>①スラッシュ → ②主語と動詞 → ③どんな？何を？ → ④前から意味</b> の4段階で練習します。</div>
+ <button class="big" onclick="newEdit()">＋ 新しい英文を入れる</button>`;
+ (LOCKED?DB.list.filter(p=>p.id===EMB.p.id):DB.list).forEach(p=>{const r=p.rec;h+=`<div class="card"><div class="ptitle">${esc(p.title)}</div><div class="note">${p.sents.length}文${r&&r.done?'　✅ 練習済み':''}</div>
+  <div class="row"><button class="go" onclick="startPractice('${p.id}')">▶ 練習する</button>${LOCKED?'':`<button onclick="openEdit('${p.id}')">✏️ 直す</button><button onclick="share('${p.id}')">📤 生徒用</button>`}</div></div>`});
+ if(!LOCKED)h+=`<p class="note">※ 英文と記録は、この端末に保存されます。</p>`;
+ app.innerHTML=h;window.scrollTo(0,0)}
+
+// ---------- 先生：編集 ----------
+let E=null,svPick=null;
+function newEdit(){app.innerHTML=`<div class="card"><div class="lab">題名</div><input type="text" id="ti" placeholder="例：2026年 愛知県 公立 大問4"><div class="lab">英文（そのまま貼りつけ）</div><textarea id="tx" placeholder="The boy who lives next door plays soccer every Sunday. ..."></textarea>
+ <button class="big" onclick="doAuto()">✂️ 自動でスラッシュを入れる</button>
+ <details style="margin-top:12px"><summary>Claudeに作らせた区切り・訳を貼りつける</summary><p class="note">「Claudeに頼む文」を使ってClaudeが書いた答えを、ここに貼りつけます。</p><textarea id="imp" placeholder="The ^boy | S | その少年は&#10;who lives next door | M:どんな | 隣に住んでいる&#10;..."></textarea><button class="big sec" onclick="doImport()">📥 取りこむ</button></details>
+ <button class="big sec" onclick="home()">もどる</button></div>`;window.scrollTo(0,0)}
+function doAuto(){const t=document.getElementById('tx').value.trim();if(!t){alert('英文を入れてください');return}
+ const p=newPassage(document.getElementById('ti').value.trim()||t.slice(0,24)+'…',t);DB.list.unshift(p);save();openEdit(p.id)}
+function doImport(){const t=document.getElementById('imp').value.trim();if(!t)return;const sents=parseImport(t);if(!sents.length){alert('読み取れませんでした');return}
+ const p={id:uid(),title:document.getElementById('ti').value.trim()||'Claudeから取りこんだ英文',sents,rec:null};DB.list.unshift(p);save();openEdit(p.id)}
+function openEdit(id){E=DB.list.find(p=>p.id===id);svPick=null;drawEdit();window.scrollTo(0,0)}
+function drawEdit(){
+ let h=`<div class="card"><div class="lab">題名</div><input type="text" value="${esc(E.title)}" oninput="E.title=this.value;save()">
+ <p class="note">・単語のすき間の <b>｜</b> をタップすると、スラッシュを入れる／消すができます。<br>・かたまりごとに役割と訳を入れます（訳は空でも練習できます。そのときは④が「めくって確かめる」形になります）。<br>・「主語」「動詞」のボタンのあと単語をタップすると、②で使う主語・動詞の語を決められます。</p>
+ <div class="row"><button onclick="copyPrompt()">📋 Claudeに頼む文をコピー</button><button onclick="importInto()">📥 Claudeの答えを貼る</button></div></div>`;
+ E.sents.forEach((s,si)=>{const ch=chunks(s);
+  h+=`<div class="card"><div class="lab">第${si+1}文</div><div class="words">`;
+  s.w.forEach((x,i)=>{if(i>0)h+=`<button class="gap ${s.cut[i]?'on':''}" onclick="tgl(${si},${i})">${s.cut[i]?'／':'｜'}</button>`;
+   const cls=i===s.s?'ws':(i===s.v?'wv':'');h+=`<span class="wd ${cls}" onclick="pickW(${si},${i})">${esc(x)}</span>`});
+  h+=`</div><div class="row sm"><button class="${svPick&&svPick.si===si&&svPick.k==='s'?'pk':''}" onclick="svPick={si:${si},k:'s'};drawEdit()">主語の語を選ぶ</button><button class="${svPick&&svPick.si===si&&svPick.k==='v'?'pk':''}" onclick="svPick={si:${si},k:'v'};drawEdit()">動詞の語を選ぶ</button></div>`;
+  ch.forEach(([a,b])=>{const r=s.role[a]||'M:ほか';h+=`<div class="crow"><div class="cen" style="border-color:${ROLES[r].c}">${esc(ctext(s,a,b))}</div>
+   <select onchange="setRole(${si},${a},this.value)">${RKEYS.map(k=>`<option value="${k}" ${k===r?'selected':''}>${k}　${ROLES[k].q}</option>`).join('')}</select>
+   <input type="text" placeholder="かたまりの訳（なくてもよい）" value="${esc(s.tr[a]||'')}" oninput="setTr(${si},${a},this.value)"></div>`});
+  h+=`<input type="text" class="full" placeholder="文全体の訳（なくてもよい）" value="${esc(s.full||'')}" oninput="E.sents[${si}].full=this.value;save()">
+  <div class="row sm"><button onclick="delSent(${si})">この文を消す</button></div></div>`});
+ h+=`<button class="big" onclick="home()">✅ 保存して一覧へ</button><button class="big sec" onclick="if(confirm('この英文を消しますか？')){DB.list=DB.list.filter(p=>p!==E);save();home()}">この英文を消す</button>`;
+ app.innerHTML=h}
+function tgl(si,i){const s=E.sents[si];s.cut[i]=!s.cut[i];
+ // 新しくできたかたまりに役割の見当をつける
+ const r={w:s.w,cut:[...s.cut],role:{},s:-1,v:-1};analyze(r);chunks(s).forEach(([a])=>{if(!(a in s.role)||!s.cut[a]&&a>0)s.role[a]=r.role[a]||'M:ほか'});
+ Object.keys(s.role).forEach(a=>{a=+a;if(a>0&&!s.cut[a]){delete s.role[a];delete s.tr[a]}});save();drawEdit()}
+function setRole(si,a,v){E.sents[si].role[a]=v;save();drawEdit()}
+function setTr(si,a,v){E.sents[si].tr[a]=v;save()}
+function pickW(si,i){if(!svPick||svPick.si!==si)return;E.sents[si][svPick.k]=i;svPick=null;save();drawEdit()}
+function delSent(si){if(confirm('この文を消しますか？')){E.sents.splice(si,1);save();drawEdit()}}
+function promptText(p){return`次の英文を、高校入試〜大学入試の長文読解で使う「かたまり読み（スラッシュリーディング）」の教材にしてください。
+
+【スラッシュを入れる場所（この4つの決まりに従う）】
+① 前置詞のかたまりの前　② 接続詞・関係詞の前　③ 長い主語と動詞の間（短い主語は動詞といっしょのかたまりにする）　④ to不定詞・分詞の前
+※ have to / look at / a lot of のような決まった言い方は切らない。
+
+【書き方（この形だけを出力。説明は不要）】
+・1行に1つのかたまり。「英語のかたまり | 役割 | 日本語の訳」
+・文と文の間は空行。各文の最後に「= 文全体の自然な訳」を1行。
+・その文の主語の中心の語の前に「^」、述語動詞（助動詞があればその助動詞）の前に「^」を付ける（1文に2つだけ）。
+・役割は次のどれか：S（主語）、V（動詞を含むかたまり）、SV（短い主語＋動詞）、O（目的語）、C（補語）、M:どんな（名詞の説明）、M:いつ、M:どこ、M:なぜ（理由・原因）、M:ため（目的）、M:どのように（方法・様子・だれと）、M:もし（条件）、M:ほか
+・訳は、英語の語順のまま前から読んで意味が通る「かたまりごとの訳」にする（返り読みしない）。
+
+【例】
+The ^boy | S | その少年は
+who lives next door | M:どんな | 隣に住んでいる
+^plays soccer | V | サッカーをする
+every Sunday. | M:いつ | 毎週日曜日に
+= 隣に住んでいる少年は、毎週日曜日にサッカーをします。
+
+【英文】（自動で入れたスラッシュを「 / 」で示しています。直してかまいません）
+${p.sents.map(s=>chunks(s).map(([a,b])=>ctext(s,a,b)).join(' / ')).join('\n')}`}
+function copyPrompt(){const t=promptText(E);const done=()=>alert('コピーしました。Claudeに貼りつけて送り、返ってきた答えを「Claudeの答えを貼る」で取りこんでください。');
+ if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,()=>prompt('この文をコピーしてください',t));else prompt('この文をコピーしてください',t)}
+function importInto(){app.insertAdjacentHTML('afterbegin',`<div class="card" id="impbox"><div class="lab">Claudeの答えを貼りつけ（今の区切り・訳は置きかわります）</div><textarea id="imp2"></textarea><div class="row"><button class="go" onclick="doImport2()">📥 取りこむ</button><button onclick="document.getElementById('impbox').remove()">やめる</button></div></div>`);window.scrollTo(0,0)}
+function doImport2(){const s=parseImport(document.getElementById('imp2').value);if(!s.length){alert('読み取れませんでした');return}E.sents=s;save();drawEdit()}
+// ---------- 生徒用ファイル ----------
+function share(id){const p=DB.list.find(x=>x.id===id);
+ const data=JSON.stringify({lock:true,p:{...p,rec:null}}).replace(/</g,'\\u003c');
+ const html=SRC.replace(/<script id="embedded" type="application\/json">[\s\S]*?<\/script>/,`<script id="embedded" type="application/json">${data}<\/script>`);
+ const blob=new Blob([html],{type:'text/html'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download=`かたまり読み_${p.title.replace(/[\\/:*?"<>|&#']/g,'').slice(0,30)}.html`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+ alert('生徒用のファイルを保存しました。このファイルをLINEなどで生徒に送ってください。生徒用では、英文を直す画面は出ません。')}
+
+// ---------- 生徒：練習 ----------
+let T=null; // 練習の状態
+const STEPS=['スラッシュ','主語と動詞','どんな？何を？','前から意味'];
+function startPractice(id){P=DB.list.find(p=>p.id===id);
+ P.rec=P.rec&&!P.rec.done?P.rec:{done:false,si:0,slash:[],sv:[],q:[],tr:[],start:Date.now()};save();
+ T={si:P.rec.si,step:0};initStep();}
+function initStep(){const s=P.sents[T.si];T.user=new Array(s.w.length).fill(false);T.checked=false;T.svk='s';T.svMiss=0;T.qi=0;T.qWrong=false;T.qOk=0;T.ti=0;T.tWrong=false;T.tOk=0;T.reveal=false;
+ if(T.step===1&&!(s.s>=0&&s.v>=0))T.step=2;
+ if(T.step===3&&!chunks(s).some(([a])=>s.tr[a])&&!s.full){T.step=4}
+ if(T.step>=4){nextSent();return}
+ drawP()}
+function nextSent(){P.rec.si=T.si+1;save();if(T.si+1>=P.sents.length){P.rec.done=true;P.rec.end=Date.now();save();summary();return}T.si++;T.step=0;initStep();window.scrollTo(0,0)}
+function head(){const s=P.sents[T.si];return`<div class="card"><div class="ptitle">${esc(P.title)}</div><div class="prog">${P.sents.map((_,i)=>`<i class="${i<T.si?'on':i===T.si?'now':''}"></i>`).join('')}</div>
+ <div class="steps">${STEPS.map((n,i)=>`<span class="${i===T.step?'now':i<T.step?'done':''}">${i+1} ${n}</span>`).join('')}</div><div class="note">第${T.si+1}文 / 全${P.sents.length}文</div></div>`}
+function drawP(){const s=P.sents[T.si];let h=head();
+ if(T.step===0)h+=stepSlash(s);else if(T.step===1)h+=stepSV(s);else if(T.step===2)h+=stepQ(s);else h+=stepTr(s);
+ h+=`<button class="big sec" onclick="home()">一覧にもどる（続きは次回）</button>`;
+ app.innerHTML=h}
+// ① スラッシュ
+function stepSlash(s){let h=`<div class="card"><div class="qt">① 意味のかたまりごとに、スラッシュ（／）を入れよう</div><p class="note">単語のすき間をタップすると ／ が入ります。もう一度タップで消えます。</p><div class="words wbig">`;
+ s.w.forEach((x,i)=>{if(i>0){let cls='gap',lab='｜';
+   if(!T.checked){if(T.user[i]){cls+=' on';lab='／'}}
+   else{const t=s.cut[i],u=T.user[i];if(t&&u){cls+=' ok';lab='／'}else if(t&&!u){cls+=' miss';lab='／'}else if(!t&&u){cls+=' extra';lab='／'}}
+   h+=`<button class="${cls}" ${T.checked?'disabled':''} onclick="T.user[${i}]=!T.user[${i}];drawP()">${lab}</button>`}
+  h+=`<span class="wd">${esc(x)}</span>`});
+ h+='</div>';
+ if(!T.checked)h+=`<button class="big" onclick="checkSlash()">✅ 先生の区切りとくらべる</button>`;
+ else{const tN=s.cut.filter((c,i)=>c&&i>0).length,m=s.cut.filter((c,i)=>c&&i>0&&T.user[i]).length,ex=T.user.filter((u,i)=>u&&!s.cut[i]).length;
+  h+=`<div class="fb ${m===tN&&!ex?'ok':'ng'}">${m===tN&&!ex?'⭕ 先生の区切りとぴったり！':`先生のスラッシュ ${tN}本のうち <b>${m}本</b> が同じ。${ex?`よけいなスラッシュ ${ex}本。`:''}`}<br><span class="lg ok">／</span>同じ　<span class="lg miss">／</span>先生だけ　<span class="lg extra">／</span>自分だけ</div>
+  <div class="chunks">${chunks(s).map(([a,b])=>`<span class="ck">${esc(ctext(s,a,b))}</span>`).join('<span class="sl">／</span>')}</div>
+  <button class="big" onclick="T.step=1;initStep()">次へ：主語と動詞 ▶</button>`}
+ return h+'</div>'}
+function checkSlash(){const s=P.sents[T.si];T.checked=true;const tN=s.cut.filter((c,i)=>c&&i>0).length,m=s.cut.filter((c,i)=>c&&i>0&&T.user[i]).length,ex=T.user.filter((u,i)=>u&&!s.cut[i]).length;
+ P.rec.slash[T.si]={match:m,total:tN,extra:ex};save();drawP()}
+// ② 主語と動詞
+function stepSV(s){const vg=verbGroup(s.w,s.v);
+ let h=`<div class="card"><div class="qt">② ${T.svk==='s'?'<span style="color:#1e6fd9">主語</span>（だれが・何が）の<b>中心の1語</b>をタップしよう':T.svk==='v'?'<span style="color:#d32f2f">動詞</span>（どうする・どうだ）をタップしよう':'主語と動詞が見つかった！'}</div><div class="chunks">`;
+ chunks(s).forEach(([a,b],ci)=>{if(ci>0)h+='<span class="sl">／</span>';h+='<span class="ck rowck">';for(let i=a;i<b;i++){let cls='tw';if(T.svk!=='s'&&i===s.s)cls+=' ws';if(T.svk==='done'&&vg.includes(i))cls+=' wv';h+=`<span class="${cls}" onclick="tapSV(${i})">${esc(s.w[i])}</span> `}h+='</span>'});
+ h+=`</div><div id="svfb"></div>`;
+ if(T.svk==='done')h+=`<div class="fb ok">⭕ 主語は <b style="color:#1e6fd9">${esc(s.w[s.s].replace(/[,.]/g,''))}</b>、動詞は <b style="color:#d32f2f">${esc(vg.map(k=>s.w[k]).join(' ').replace(/[,.]$/,''))}</b>。この2つが文の骨組みだよ。</div><button class="big" onclick="T.step=2;initStep()">次へ：どんな？何を？ ▶</button>`;
+ return h+'</div>'}
+function tapSV(i){const s=P.sents[T.si];const vg=verbGroup(s.w,s.v);if(T.svk==='done')return;
+ const fb=document.getElementById('svfb');
+ if(T.svk==='s'){if(i===s.s){T.svk='v';drawP()}else{T.svMiss++;fb.innerHTML=`<div class="fb ng">${vg.includes(i)?'それは動詞だよ。その前にある「だれが・何が」は？':i>s.s?'主語は、ふつう動詞より前にあるよ。':'その語のかたまりの中で、いちばん中心になる名詞（代名詞）はどれ？'}</div>`}}
+ else{if(vg.includes(i)){T.svk='done';P.rec.sv[T.si]={miss:T.svMiss};save();drawP()}else{T.svMiss++;fb.innerHTML=`<div class="fb ng">${i===s.s?'それは主語だよ。':'「どうする・どうだ」にあたる語をさがそう。関係詞や前置詞のかたまりの中の動詞ではなく、主語とつながる動詞だよ。'}</div>`}}}
+// ③ どんな？何を？
+function stepQ(s){const ch=chunks(s);const[a,b]=ch[T.qi];const r=s.role[a]||'M:ほか';
+ let h=`<div class="card"><div class="qt">③ オレンジのかたまりは、どんな問いに答えている？</div><div class="chunks">`;
+ ch.forEach(([x,y],ci)=>{if(ci>0)h+='<span class="sl">／</span>';const done=ci<T.qi;const rr=s.role[x]||'M:ほか';
+  h+=`<span class="ck ${ci===T.qi?'cur':''}" ${done?`style="border-color:${ROLES[rr].c}"`:''}>${esc(ctext(s,x,y))}${done?`<small style="color:${ROLES[rr].c}">${ROLES[rr].q}</small>`:''}</span>`});
+ h+='</div>';
+ const pool=['S','V','SV','O','M:どんな','M:いつ','M:どこ','M:なぜ','M:ため','M:どのように','M:もし','C'].filter(k=>k!==r&&!(r==='SV'&&(k==='S'||k==='V'))&&!((r==='S'||r==='V')&&k==='SV'));
+ if(!T.opts||T.optsFor!==T.si+'-'+T.qi){T.opts=shuffle([r,...shuffle(pool).slice(0,3)]);T.optsFor=T.si+'-'+T.qi}
+ h+=`<div class="chs">${T.opts.map(k=>`<button onclick="ansQ(this,'${k}')">${ROLES[k].q}</button>`).join('')}</div><div id="qfb"></div></div>`;
+ return h}
+function ansQ(btn,k){const s=P.sents[T.si];const ch=chunks(s);const[a]=ch[T.qi];const r=s.role[a]||'M:ほか';
+ if(k===r){if(!T.qWrong)T.qOk++;T.qi++;T.qWrong=false;
+  if(T.qi>=ch.length){P.rec.q[T.si]={ok:T.qOk,total:ch.length};save();
+   const box=app.querySelector('.card:nth-of-type(2)');drawQDone();return}
+  drawP()}
+ else{btn.classList.add('ng');btn.disabled=true;T.qWrong=true;document.getElementById('qfb').innerHTML=`<div class="fb ng">${hintQ(r)}</div>`}}
+function hintQ(r){return{'S':'文の最初で「だれが・何が」を表すかたまりだよ。','V':'主語とつながる「どうする・どうだ」が入っているよ。','SV':'「だれが」と「どうする」が両方入っているよ。','O':'動詞の「何を？」にあたるよ。','C':'主語が「どんな状態か・何か」を表しているよ。','M:どんな':'すぐ前の名詞（人・もの）を説明しているよ。','M:いつ':'時を表す語が入っていないかな？','M:どこ':'場所を表しているよ。','M:なぜ':'理由・原因を表しているよ。','M:ため':'目的（〜するために）を表しているよ。','M:どのように':'方法・様子・だれといっしょかを表しているよ。','M:もし':'条件（もし〜なら）を表しているよ。','M:ほか':'ほかの選択肢をよく見てみよう。'}[r]||''}
+function drawQDone(){const s=P.sents[T.si];const ch=chunks(s);let h=head()+`<div class="card"><div class="qt">③ できた！かたまりの役割</div><div class="chain">`;
+ ch.forEach(([a,b],ci)=>{const r=s.role[a]||'M:ほか';h+=`${ci?'<span class="plus">＋</span>':''}<span class="ck" style="border-color:${ROLES[r].c}">${esc(ctext(s,a,b))}<small style="color:${ROLES[r].c}">${ROLES[r].q}</small></span>`});
+ h+=`</div><div class="fb ok">1回で ${T.qOk} / ${ch.length} 正解</div><button class="big" onclick="T.step=3;initStep()">次へ：前から意味をとる ▶</button></div><button class="big sec" onclick="home()">一覧にもどる（続きは次回）</button>`;app.innerHTML=h}
+// ④ 前から意味
+function stepTr(s){const ch=chunks(s);const hasTr=ch.every(([a])=>s.tr[a]);
+ let h=`<div class="card"><div class="qt">④ 前から順に、かたまりの意味をとろう（返り読みしない）</div><div class="chain">`;
+ ch.forEach(([a,b],ci)=>{if(ci>T.ti)return;const done=ci<T.ti;const r=s.role[a]||'M:ほか';
+  h+=`${ci?'<span class="plus">＋</span>':''}<span class="ck ${ci===T.ti?'cur':''}" style="${done?`border-color:${ROLES[r].c}`:''}">${esc(ctext(s,a,b))}${done?`<small class="jp">${esc(s.tr[a]||'')}</small>`:''}</span>`});
+ h+='</div>';
+ if(T.ti>=ch.length){h+=`${s.full?`<div class="fb ok">📖 文全体の訳：${esc(s.full)}</div>`:''}<button class="big" onclick="P.rec.tr[T.si]={ok:T.tOk,total:${ch.length}};save();T.step=4;initStep()">${T.si+1<P.sents.length?'次の文へ ▶':'結果を見る ▶'}</button>`;return h+'</div>'}
+ const[a]=ch[T.ti];
+ if(hasTr){const ans=s.tr[a];
+  if(!T.topts||T.toptsFor!==T.si+'-'+T.ti){const all=[];P.sents.forEach(x=>chunks(x).forEach(([c])=>{if(x.tr[c]&&x.tr[c]!==ans)all.push(x.tr[c])}));T.topts=shuffle([ans,...shuffle([...new Set(all)]).slice(0,3)]);T.toptsFor=T.si+'-'+T.ti}
+  h+=`<div class="chs one">${T.topts.map((o,j)=>`<button onclick="ansT(this,${j})">${esc(o)}</button>`).join('')}</div><div id="tfb"></div>`}
+ else{h+=T.reveal?`<div class="fb">${esc(s.tr[a]||'（訳が入っていません）')}</div><button class="big" onclick="T.ti++;T.reveal=false;drawP()">次のかたまり ▶</button>`:`<button class="big" onclick="T.reveal=true;drawP()">意味を思いうかべたら、めくる</button>`}
+ return h+'</div>'}
+function ansT(btn,j){const s=P.sents[T.si];const ch=chunks(s);const[a]=ch[T.ti];
+ if(T.topts[j]===s.tr[a]){if(!T.tWrong)T.tOk++;T.ti++;T.tWrong=false;drawP()}
+ else{btn.classList.add('ng');btn.disabled=true;T.tWrong=true;document.getElementById('tfb').innerHTML=`<div class="fb ng">前のかたまりとのつながりを考えてみよう。${hintQ(s.role[a]||'')}</div>`}}
+// ---------- 結果 ----------
+function recLines(p){const r=p.rec;if(!r)return'まだ練習していません';
+ const sum=(arr,k)=>arr.filter(Boolean).reduce((x,y)=>x+(y[k]||0),0);
+ const sl=r.slash.filter(Boolean);const exact=sl.filter(x=>x.match===x.total&&!x.extra).length;
+ const mins=r.end?Math.max(1,Math.round((r.end-r.start)/60000)):null;
+ return[`スラッシュ：先生とぴったり ${exact}/${sl.length}文（一致 ${sum(sl,'match')}/${sum(sl,'total')}本、よけい ${sum(sl,'extra')}本）`,
+  `主語と動詞：まちがえた回数 ${sum(r.sv,'miss')}回（${r.sv.filter(Boolean).length}文）`,
+  `どんな？何を？：1回で正解 ${sum(r.q,'ok')}/${sum(r.q,'total')}`,
+  `前から意味：1回で正解 ${sum(r.tr,'ok')}/${sum(r.tr,'total')}`,
+  mins?`かかった時間：約${mins}分`:''].filter(Boolean).join('\n')}
+function summary(){const h=`<div class="card" style="text-align:center"><div style="font-size:44px">🎉</div><b style="font-size:19px">「${esc(P.title)}」をすべて読み終えた！</b></div>
+ <div class="card"><div class="lab">記録</div><div class="rec">${esc(recLines(P)).replace(/\n/g,'<br>')}</div><button class="copy" onclick="copyRec()">📋 先生に送る文をコピー</button></div>
+ <button class="big" onclick="P.rec=null;save();startPractice('${P.id}')">もう一度練習する</button><button class="big sec" onclick="home()">一覧へ</button>`;app.innerHTML=h;window.scrollTo(0,0)}
+function copyRec(){const s=`【かたまり読み 記録】${P.title}\n`+recLines(P);const done=()=>alert('コピーしました。LINEに貼りつけて送ってください。');
+ if(navigator.clipboard)navigator.clipboard.writeText(s).then(done,()=>prompt('この文をコピーしてください',s));else prompt('この文をコピーしてください',s)}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function help(on){document.getElementById('help').classList.toggle('on',!!on)}
+let taps=0,tapT=0;function titleTap(){const n=Date.now();taps=n-tapT<600?taps+1:1;tapT=n;if(LOCKED&&taps>=5){if(confirm('先生用の画面を開きますか？')){P&&openEdit(P.id)}}}
+home();
+
+</script></body></html>
